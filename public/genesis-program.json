@@ -9,7 +9,9 @@
     "cash_value": false,
     "token_entitlement": false,
     "registration": 100,
-    "verified_referral": 100
+    "verified_referral": 100,
+    "daily": 5,
+    "every_seventh_consecutive_day_bonus": 10
   },
   "campaigns": [
     "education",
@@ -27,5 +29,21 @@
     "live_offerings": false
   },
   "social_channels": [],
-  "venture_funding": "/briefing.html#enquiry"
+  "venture_funding": "/briefing.html#enquiry",
+  "missions": {
+    "review_required": true,
+    "types": [
+      "product-feedback",
+      "rwa-research",
+      "community-content",
+      "business-introduction",
+      "agent-integration"
+    ]
+  },
+  "leaderboard": {
+    "verified_only": true,
+    "opt_in": true
+  },
+  "venture_brief": "/venture.html",
+  "fan_kit": "/fan-kit.html"
 }
