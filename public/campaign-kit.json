@@ -1,0 +1,43 @@
+{
+  "name": "REALBRIDGE Genesis Season Zero",
+  "status": "campaign-assets-ready-not-distributed",
+  "channels": [],
+  "campaigns": [
+    {
+      "id": "web3-community",
+      "audience": "Web3 communities",
+      "path": "/community.html?campaign=web3-community",
+      "copy": "REALBRIDGE is building a marketplace for business-specific economic rights. Explore Genesis and help shape the product."
+    },
+    {
+      "id": "rwa-research",
+      "audience": "RWA researchers",
+      "path": "/community.html?campaign=rwa-research",
+      "copy": "Contribute evidence-based research and product feedback to REALBRIDGE Genesis."
+    },
+    {
+      "id": "founding-team",
+      "audience": "Founding operators and contributors",
+      "path": "/community.html?campaign=founding-team#work",
+      "copy": "REALBRIDGE is exploring founding team and contributor collaborations in venture operations, growth and AI."
+    },
+    {
+      "id": "agent-builders",
+      "audience": "AI agent developers",
+      "path": "/community.html?campaign=agent-builders#work",
+      "copy": "Explore REALBRIDGE's agent interfaces and provide reproducible integration feedback."
+    },
+    {
+      "id": "venture-intro",
+      "audience": "Strategic venture partners",
+      "path": "/community.html?campaign=venture-intro#capital",
+      "copy": "REALBRIDGE is developing a Canada–Gulf private-market capital corridor and welcomes relevant venture and professional partnership conversations."
+    }
+  ],
+  "claims": {
+    "token_entitlement": false,
+    "live_investing": false,
+    "guaranteed_rewards": false
+  },
+  "guidance": "Use only verified channels and relevant, consented or otherwise lawful contact paths. Do not claim partnership, investment returns, token sale or airdrop allocation."
+}
