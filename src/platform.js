@@ -16,16 +16,42 @@ function isAdmin(req,env){return Boolean(env.ADMIN_TOKEN&&token(req)===env.ADMIN
 async function session(req){const existing=req.headers.get("cookie")?.match(/(?:^|;\s*)__Host-rb-demo=([a-f0-9-]{72})(?:;|$)/)?.[1];return {digest:existing?await hash(existing):null};}
 async function ensureSession(req){const s=await session(req);if(s.digest)return {...s,headers:{}};const value=secret();return {digest:await hash(value),headers:{"set-cookie":"__Host-rb-demo="+value+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=604800"}};}
 async function event(db,action,target){await db.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(uid(),action,target,now()).run();}
-async function sandbox(req,db,p,m){
- if(p==="/api/sandbox/quotes"&&m==="POST"){const input=await payload(req);const q=previewQuote(input.amount);const s=await ensureSession(req),id=uid();await db.prepare("INSERT INTO sandbox_quotes(id,session_hash,amount_minor,terms_version,expires_at,state,created_at) VALUES(?,?,?,?,?,'quoted',?)").bind(id,s.digest,q.amount_minor,q.terms_version,q.expires_at,now()).run();return json({...q,id,state:"quoted"},201,s.headers);}
- if(p==="/api/sandbox/portfolio"&&m==="GET"){const s=await session(req);if(!s.digest)return json({positions:[],mode:"sandbox"});const {results}=await db.prepare("SELECT id,amount_minor,receipt,created_at FROM sandbox_quotes WHERE session_hash=? AND state='simulated' ORDER BY created_at DESC LIMIT 50").bind(s.digest).all();return json({positions:results,mode:"sandbox",legal_rights:false,real_payment:false});}
- const match=p.match(/^\/api\/sandbox\/quotes\/([a-f0-9-]{36})\/(acknowledge|simulate)$/);if(!match||m!=="POST")return null;
- const s=await session(req);if(!s.digest)return error("Quote not found",404);const [_,id,op]=match;
+function quoteView(row){return {...row,state:row.cancelled_at?"cancelled":row.state!=="simulated"&&Date.now()>=row.expires_at?"expired":row.state,fee_minor:0,currency:"CAD",mode:"sandbox",real_payment:false,legal_rights:false};}
+export async function sandbox(req,db,p,m,agent=null){
+ if(p==="/api/sandbox/quotes"&&m==="POST"){const input=await payload(req);const q=previewQuote(input.amount);const s=agent?{digest:agent.digest,headers:{}}:await ensureSession(req),id=agent?.quoteId||uid();
+ if(agent){
+  const timestamp=now(),cutoff=new Date(Date.now()-3600000).toISOString();
+  await db.prepare("INSERT INTO sandbox_quotes(id,session_hash,amount_minor,terms_version,expires_at,state,created_at) SELECT ?,?,?,?,?,'quoted',? WHERE (SELECT count(*) FROM sandbox_quotes WHERE session_hash=? AND created_at>?)<30 ON CONFLICT(id) DO NOTHING").bind(id,s.digest,q.amount_minor,q.terms_version,q.expires_at,timestamp,s.digest,cutoff).run();
+  const existing=await db.prepare("SELECT id,amount_minor,terms_version,expires_at,state,receipt,cancelled_at FROM sandbox_quotes WHERE id=? AND session_hash=?").bind(id,s.digest).first();
+  if(!existing)return error("Quote limit reached; retry with same request_id",429);
+  if(existing.amount_minor!==q.amount_minor)return error("Idempotency key already used with different amount",409);
+  return json(quoteView(existing));
+ }
+ await db.prepare("INSERT INTO sandbox_quotes(id,session_hash,amount_minor,terms_version,expires_at,state,created_at) VALUES(?,?,?,?,?,'quoted',?)").bind(id,s.digest,q.amount_minor,q.terms_version,q.expires_at,now()).run();return json({...q,id,state:"quoted"},201,s.headers);}
+ if(p==="/api/sandbox/portfolio"&&m==="GET"){const s=agent?{digest:agent.digest}:await session(req);if(!s.digest)return json({positions:[],mode:"sandbox"});const {results}=await db.prepare("SELECT id,amount_minor,receipt,created_at FROM sandbox_quotes WHERE session_hash=? AND state='simulated' ORDER BY created_at DESC LIMIT 50").bind(s.digest).all();return json({positions:results,mode:"sandbox",legal_rights:false,real_payment:false});}
+ if(agent&&m==="GET"&&/^\/api\/sandbox\/quotes\/[a-f0-9-]{36}$/.test(p)){const id=p.split("/").at(-1),r=await db.prepare("SELECT id,amount_minor,terms_version,expires_at,state,receipt,cancelled_at FROM sandbox_quotes WHERE id=? AND session_hash=?").bind(id,agent.digest).first();return r?json(quoteView(r)):error("Quote not found",404);}
+ const match=p.match(/^\/api\/sandbox\/quotes\/([a-f0-9-]{36})\/(acknowledge|simulate|cancel)$/);if(!match||m!=="POST")return null;
+ const s=agent?{digest:agent.digest}:await session(req);if(!s.digest)return error("Quote not found",404);const [_,id,op]=match;
  const r=await db.prepare("SELECT * FROM sandbox_quotes WHERE id=? AND session_hash=?").bind(id,s.digest).first();if(!r)return error("Quote not found",404);
+ if(op==="cancel"){
+  if(!agent)return error("Not found",404);
+  if(r.state==="simulated")return error("Completed quote cannot be cancelled",409);
+  if(r.cancelled_at)return json(quoteView(r));
+  const z=await db.prepare("UPDATE sandbox_quotes SET cancelled_at=? WHERE id=? AND session_hash=? AND state IN ('quoted','acknowledged') AND cancelled_at IS NULL").bind(now(),id,s.digest).run();
+  const current=await db.prepare("SELECT id,amount_minor,terms_version,expires_at,state,receipt,cancelled_at FROM sandbox_quotes WHERE id=? AND session_hash=?").bind(id,s.digest).first();
+  return current?.cancelled_at?json(quoteView(current)):error("Quote cannot be cancelled",409);
+ }
  if(op==="simulate"&&r.state==="simulated")return json({id,receipt:r.receipt,state:"simulated",mode:"sandbox",legal_rights:false,real_payment:false});
+ if(r.cancelled_at)return error("Quote cancelled",409);
+ if(op==="acknowledge"){
+  if((await payload(req)).acknowledged!==true)return error("Acknowledge simulation");
+  if(r.state==="acknowledged"||r.state==="simulated")return json({id,state:r.state,mode:"sandbox",real_payment:false,legal_rights:false});
+  if(Date.now()>=r.expires_at)return error("Quote expired",409);
+  const z=await db.prepare("UPDATE sandbox_quotes SET state='acknowledged' WHERE id=? AND session_hash=? AND state='quoted' AND expires_at>? AND cancelled_at IS NULL").bind(id,s.digest,Date.now()).run();
+  return z.meta.changes===1?json({id,state:"acknowledged"}):error("Quote state changed",409);
+ }
  if(Date.now()>=r.expires_at)return error("Quote expired",409);
- if(op==="acknowledge"){if((await payload(req)).acknowledged!==true)return error("Acknowledge simulation");if(r.state==="acknowledged")return json({id,state:"acknowledged"});const z=await db.prepare("UPDATE sandbox_quotes SET state='acknowledged' WHERE id=? AND session_hash=? AND state='quoted' AND expires_at>?").bind(id,s.digest,Date.now()).run();return z.meta.changes===1?json({id,state:"acknowledged"}):error("Quote state changed",409);}
- const receipt="SIM-"+uid();const z=await db.prepare("UPDATE sandbox_quotes SET state='simulated',receipt=? WHERE id=? AND session_hash=? AND state='acknowledged' AND expires_at>?").bind(receipt,id,s.digest,Date.now()).run();if(z.meta.changes!==1){const current=await db.prepare("SELECT state,receipt FROM sandbox_quotes WHERE id=? AND session_hash=?").bind(id,s.digest).first();if(current?.state==="simulated")return json({id,receipt:current.receipt,state:"simulated",mode:"sandbox",legal_rights:false,real_payment:false});return error("Acknowledge current quote first",409);}
+ const receipt="SIM-"+uid();const z=await db.prepare("UPDATE sandbox_quotes SET state='simulated',receipt=? WHERE id=? AND session_hash=? AND state='acknowledged' AND expires_at>? AND cancelled_at IS NULL").bind(receipt,id,s.digest,Date.now()).run();if(z.meta.changes!==1){const current=await db.prepare("SELECT state,receipt FROM sandbox_quotes WHERE id=? AND session_hash=?").bind(id,s.digest).first();if(current?.state==="simulated")return json({id,receipt:current.receipt,state:"simulated",mode:"sandbox",legal_rights:false,real_payment:false});return error("Acknowledge current quote first",409);}
  return json({id,receipt,state:"simulated",mode:"sandbox",legal_rights:false,real_payment:false});
 }
 function draft(x){const target=amount(x.target_minor,10000),min=amount(x.min_minor,10000,target);return {name:str(x.name,3,150),sector:str(x.sector,2,80),country:str(x.country,2,80),instrument:str(x.instrument,3,100),description:str(x.description,20,3000),target,min};}
