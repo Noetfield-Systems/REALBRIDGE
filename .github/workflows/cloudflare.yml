@@ -1,0 +1,30 @@
+name: Cloudflare deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm install --no-audit --no-fund
+      - name: Set real account database binding
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const id=process.env.D1_DATABASE_ID; if(!/^[a-f0-9-]{36}$/.test(id||"") || id==="00000000-0000-0000-0000-000000000000" || !process.env.CLOUDFLARE_ACCOUNT_ID) throw Error("Configure Cloudflare account and D1 identifiers"); const p="wrangler.jsonc"; fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace("00000000-0000-0000-0000-000000000000",id));'
+      - name: Migrate and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx wrangler d1 migrations apply realbridge --remote
+          npx wrangler deploy
