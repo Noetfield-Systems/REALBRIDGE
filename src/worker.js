@@ -1,4 +1,5 @@
-import {validateIntake,SAMPLE,previewQuote,demoTransition} from "./core.js";
+import {validateIntake,SAMPLE} from "./core.js";
+import {platform} from "./platform.js";
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers});
 const fail=(message,status=400)=>json({error:message},status);
@@ -12,6 +13,7 @@ export default {async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req
  if(p==="/api/sandbox"&&m==="GET")return json(SAMPLE);
  if(m==="POST"&&req.headers.get("origin")!==u.origin)return fail("Invalid origin",403);
  if(p==="/api/intake"&&m==="POST"){try{const x=validateIntake(await body(req));if(!env.DB)return fail("Intake unavailable; please retry",503);if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO intake(id,kind,email,name,company,country,detail,consent_version,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,x.kind,x.email,x.name,x.company,x.country,x.detail,x.consent_version,now),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"intake.created",id,now)]);return json({id,status:"received"},201);}catch(e){if(e instanceof SyntaxError||/^Invalid|^Select|^Request/.test(e.message))return fail("Invalid form; check your entries");return fail("Unable to save request; please retry",503);}}
+ const routed=await platform(req,env,p,m);if(routed)return routed;
  if(p==="/api/admin/intake"&&m==="GET"){if(!admin(req,env))return fail("Unauthorized",401);const {results}=await env.DB.prepare("SELECT * FROM intake ORDER BY created_at DESC LIMIT 100").all();return json({items:results});}
  return fail("Not found",404);
 },async scheduled(_event,env){await env.DB.prepare("DELETE FROM intake_limits WHERE expires_at < ?").bind(Date.now()).run();}};
