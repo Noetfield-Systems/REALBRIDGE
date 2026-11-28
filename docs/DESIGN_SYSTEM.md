@@ -27,3 +27,6 @@ Typography: system sans with Inter preferred; display 44–88px on landing, prod
 
 ## Verification
 Browser regression checks at 360, 768 and 1440px validate landing, investor portal, empty catalog and sandbox passport, image decoding, heading fit, navigation, feedback preparation and page overflow. Local app tests use mocked health/catalog data to test UI; they are not proof of live backend data. Full-page and hero screenshots are captured; separately inspect rendered screens before calling the work visually complete. For actual market use independently verify public deployment, live conversion routes and human feedback. Apply shared components to future changes; visual quality is iterative, not an artificial launch gate.
+
+## Gulf private-capital edition
+Founder-directed art direction: full-bleed photographic hero, deep midnight, restrained champagne accent, editorial hierarchy, global private-market positioning for Gulf investors and family offices. Preserve independent brand, Canadian initial supply corridor and honest product-preview disclosures. Dubai skyline photography is illustrative; no Gulf office, license or partnership implied. This edition supersedes previous landing composition while preserving common product controls and routes.
