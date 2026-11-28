@@ -15,6 +15,10 @@
       {
         "protocol": "openapi",
         "url": "https://realbridge-showcase.vercel.app/openapi.json"
+      },
+      {
+        "protocol": "mcp",
+        "url": "https://realbridge-showcase.vercel.app/api/mcp"
       }
     ]
   },
@@ -50,6 +54,46 @@
       "scopes": [],
       "interface": "https://realbridge-showcase.vercel.app/openapi.json",
       "operation": "getTestnetConfig",
+      "idempotency": false
+    },
+    {
+      "id": "mcp.status",
+      "operation": "get_platform_status",
+      "description": "Read platform status",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://realbridge-showcase.vercel.app/api/mcp",
+      "idempotency": false
+    },
+    {
+      "id": "mcp.catalog",
+      "operation": "list_business_previews",
+      "description": "Read public preview catalog",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://realbridge-showcase.vercel.app/api/mcp",
+      "idempotency": false
+    },
+    {
+      "id": "mcp.testnet",
+      "operation": "get_testnet_config",
+      "description": "Read testnet configuration",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://realbridge-showcase.vercel.app/api/mcp",
+      "idempotency": false
+    },
+    {
+      "id": "mcp.inquiry",
+      "operation": "get_inquiry_status",
+      "description": "Read professional inquiry readiness",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://realbridge-showcase.vercel.app/api/mcp",
       "idempotency": false
     }
   ]
