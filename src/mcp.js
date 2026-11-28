@@ -34,18 +34,37 @@ export const dealTools=[
  read("get_deal_entries","Read your authorized negotiation history.",object(["room_id"],{room_id:quoteId})),
  write("append_deal_entry","Append a nonbinding question, response, proposal, withdrawal or reference to an authorized room.",object(["room_id","request_id","kind","body"],{room_id:quoteId,request_id:{type:"string",pattern:"^[A-Za-z0-9_-]{16,80}$"},kind:{type:"string",enum:["question","response","proposal","withdrawal","document_reference"]},body:{type:"string",minLength:1,maxLength:4000},parent_id:quoteId}))
 ];
-export const allTools=[...publicTools,offerTool,submitTool,receiptTool,...sandboxTools,...evidenceTools,...dealTools];
+const txt=(minLength,maxLength)=>({type:"string",minLength,maxLength});
+const minor={type:"integer",minimum:0,maximum:100000000000};
+const reqId={type:"string",pattern:"^[A-Za-z0-9_-]{16,80}$"};
+export const issuerTools=[
+ read("list_issuer_offers","List only the represented issuer's offers."),
+ write("create_issuer_offer_draft","Create or replay a CAD draft, not an offering.",object(["request_id","name","sector","country","instrument","description","target_minor","min_minor"],{request_id:reqId,name:txt(3,150),sector:txt(2,80),country:txt(2,80),instrument:txt(3,100),description:txt(20,3000),target_minor:minor,min_minor:minor})),
+ write("submit_issuer_offer_review","Submit own draft with issuer-reported evidence for preview review.",object(["offer_id","evidence"],{offer_id:quoteId,evidence:{type:"array",maxItems:20,items:object(["label","level","detail"],{label:txt(2,100),level:{type:"string",enum:["issuer-reported","not available"]},detail:txt(2,500)})}})),
+ read("list_issuer_passport_revisions","Read own private passport revision history.",object(["offer_id"],{offer_id:quoteId})),
+ write("save_issuer_passport_draft","Save issuer-reported passport evidence; never mark it independently reviewed.",object(["offer_id","request_id","items"],{offer_id:quoteId,request_id:reqId,items:{type:"array",maxItems:10,items:object(["key","level","summary"],{key:{type:"string",enum:["identity","operator","rights","use_of_capital","financials","fees","risk","exit","settlement","documents"]},level:{type:"string",enum:["issuer_reported","not_available"]},summary:txt(1,1200),source:txt(0,200),as_of:{type:"string",pattern:"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}})}})),
+ read("list_issuer_reports","List only the represented issuer's reports."),
+ write("submit_issuer_monthly_report","Record self-reported financials; replay by offer and month.",object(["offer_id","period","revenue_minor","expenses_minor"],{offer_id:quoteId,period:{type:"string",pattern:"^[0-9]{4}-(0[1-9]|1[0-2])$"},revenue_minor:minor,expenses_minor:minor,note:txt(0,1000)}))
+];
+export const allTools=[...publicTools,offerTool,submitTool,receiptTool,...sandboxTools,...evidenceTools,...dealTools,...issuerTools];
 export function availableTools(adapter,principal){
- return [...publicTools,...(adapter.offer?[offerTool]:[]),...(adapter.evidence?evidenceTools:[]),...(principal&&adapter.deals&&adapter.permits?.(principal,"deal:participate")===true?dealTools:[]),...(principal&&adapter.submit&&adapter.permits?.(principal,"inquiry:write")!==false?[submitTool]:[]),...(principal&&adapter.receipt&&adapter.permits?.(principal,"inquiry:write")!==false?[receiptTool]:[]),...(principal&&adapter.sandbox&&adapter.permits?.(principal,"sandbox:write")===true?sandboxTools:[])];
+ return [...publicTools,...(principal&&adapter.issuer&&adapter.permits?.(principal,"issuer:manage")===true?issuerTools:[]),...(adapter.offer?[offerTool]:[]),...(adapter.evidence?evidenceTools:[]),...(principal&&adapter.deals&&adapter.permits?.(principal,"deal:participate")===true?dealTools:[]),...(principal&&adapter.submit&&adapter.permits?.(principal,"inquiry:write")!==false?[submitTool]:[]),...(principal&&adapter.receipt&&adapter.permits?.(principal,"inquiry:write")!==false?[receiptTool]:[]),...(principal&&adapter.sandbox&&adapter.permits?.(principal,"sandbox:write")===true?sandboxTools:[])];
 }
-export function validArgs(schema,args){
- if(!args||typeof args!=="object"||Array.isArray(args))return false;
- if((schema.required||[]).some(k=>!Object.hasOwn(args,k)))return false;
- return Object.entries(args).every(([k,v])=>{if(!Object.hasOwn(schema.properties,k))return false;const p=schema.properties[k];if(p.type==="string"&&typeof v!=="string")return false;if(p.type==="boolean"&&typeof v!=="boolean")return false;return !(p.enum&&!p.enum.includes(v)||Object.hasOwn(p,"const")&&p.const!==v||p.pattern&&!new RegExp(p.pattern).test(v)||p.minLength!==undefined&&v.length<p.minLength||p.maxLength!==undefined&&v.length>p.maxLength);});
+export function validArgs(schema,value){
+ if(schema.type==="object"){
+  if(!value||typeof value!=="object"||Array.isArray(value))return false;
+  if((schema.required||[]).some(k=>!Object.hasOwn(value,k)))return false;
+  return Object.entries(value).every(([k,v])=>Object.hasOwn(schema.properties,k)&&validArgs(schema.properties[k],v));
+ }
+ if(schema.type==="array")return Array.isArray(value)&&value.length<=(schema.maxItems??100)&&value.every(v=>validArgs(schema.items,v));
+ if(schema.type==="integer")return Number.isSafeInteger(value)&&value>=(schema.minimum??-Infinity)&&value<=(schema.maximum??Infinity);
+ if(schema.type==="string"&&typeof value!=="string"||schema.type==="boolean"&&typeof value!=="boolean")return false;
+ return !(schema.enum&&!schema.enum.includes(value)||Object.hasOwn(schema,"const")&&schema.const!==value||schema.pattern&&!new RegExp(schema.pattern).test(value)||schema.minLength!==undefined&&value.length<schema.minLength||schema.maxLength!==undefined&&value.length>schema.maxLength);
 }
 export async function invoke(adapter,principal,name,args={}){
  const tool=allTools.find(t=>t.name===name);
  if(!tool||!validArgs(tool.inputSchema,args))return {error:"Invalid tool or arguments"};
+ if(issuerTools.some(t=>t.name===name)){if(!principal||adapter.permits?.(principal,"issuer:manage")!==true)return {error:"Scoped authorization required"};return adapter.issuer?adapter.issuer(principal,name,args):{error:"Operation unavailable on this runtime"};}
  if(dealTools.some(t=>t.name===name)){if(!principal||adapter.permits?.(principal,"deal:participate")!==true)return {error:"Scoped authorization required"};return adapter.deals?adapter.deals(principal,name,args):{error:"Operation unavailable on this runtime"};}
  if(evidenceTools.some(t=>t.name===name))return adapter.evidence?adapter.evidence(name,args):{error:"Operation unavailable on this runtime"};
  if(name===offerTool.name)return adapter.offer?adapter.offer(args):{error:"Operation unavailable on this runtime"};
