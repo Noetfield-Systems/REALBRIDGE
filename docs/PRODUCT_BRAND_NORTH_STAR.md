@@ -10,10 +10,10 @@ REALBRIDGE is a global, investor-first, wallet-native marketplace for business-s
 - Venture investors and ecosystem partners: credible product, commercial thesis, integration paths and contact routes.
 
 ## Competitive quality target
-Reference Ondo (institutional positioning), Maple (direct product presentation), Centrifuge (investor and issuer journeys), Lofty (asset discovery and simplicity), and RWA.xyz (data clarity). Benchmark actual user-facing flows and mobile layouts; do not copy branding or business models. Target competitive parity or better in usability, clarity, craftsmanship and conversion, not a claim of feature parity or live traction.
+Primary visual and product-experience reference: Superstate (https://superstate.com/), including its assets and investor surfaces. Other competitors may inform market research, not competing visual directions. See [REALBRIDGE Design System](DESIGN_SYSTEM.md). Benchmark actual user-facing flows and mobile layouts; do not copy branding or business models. Target competitive parity or better in usability, clarity, craftsmanship and conversion, not a claim of feature parity or live traction.
 
 ## Design contract
-- Ink #101d2e; action #215ce5; paper #f5f8fc; white surfaces; restrained cool neutrals and semantic status colors. Modern system sans, tight headline hierarchy, clear whitespace, legible numbers. Maintain contrast and visible keyboard focus.
+- Ink #142237; action #245ab0; canvas #f7f8fa; white surfaces; restrained cool neutrals and semantic status colors. Modern system sans, tight headline hierarchy, clear whitespace, legible numbers. Maintain contrast and visible keyboard focus.
 - Product-first hero: one commercial promise, one primary action, a clearly identified illustrative product experience, secondary partnership pathway. Avoid decorative diagrams that displace the actual product.
 - Shared visual language across landing, marketplace, offer/passport, portfolio, wallet, checkout, issuer, support and documentation.
 - Marketplace shows only genuine published opportunities; fictional examples remain explicitly labeled and separated. No invented yields, funding, investor counts, logos, partners, liquidity or approval claims.
