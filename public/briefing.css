@@ -146,3 +146,6 @@ body.rb-gulf .gulf-hero .button{font-size:12px;min-height:47px;padding:11px 14px
 .gulf-intro{padding:47px 0 0}.gulf-intro-grid p{font-size:15px}.rb-gulf .section{padding:46px 0}.rb-gulf .sector-body{padding:19px}.rb-gulf .bento-primary,.rb-gulf .bento-side{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){.rb-gulf .hero-mosaic img{animation:none!important}}
+
+/* Preserve legibility of the institutional masthead and hero over photography. */
+body.rb-marketing.rb-gulf .gulf-hero .gulf-eyebrow{color:#f0d4a1}body.rb-marketing.rb-gulf .top .brand{color:#fff}.rb-gulf .gulf-hero a:focus-visible,.rb-gulf .site-header a:focus-visible{outline-color:#f0d4a1}.rb-gulf .gulf-hero .hero-mosaic{pointer-events:none}.rb-gulf .gulf-hero .hero-photo.photo-unavailable .gulf-shade{background:linear-gradient(120deg,#081525,#163653)}
