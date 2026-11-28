@@ -64,3 +64,41 @@ test("public business evidence and exact matching are shared across agent transp
   const none=await call("filter_business_previews",{currency:"USD",amount:"200",country:"Canada"},transport);assert.equal(none.matches.length,0);
  }
 });
+
+test("private deal rooms enforce membership, scoped identity, replay, parent ownership and closure",async()=>{
+ const e=env(),admin="test-admin",A="a".repeat(40),B="b".repeat(40),C="c".repeat(40);
+ const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,"0")).join("");
+ e.REALBRIDGE_AGENT_PRINCIPALS_JSON=JSON.stringify(await Promise.all([[A,"issuer-agent",["deal:participate"]],[B,"investor-agent",["deal:participate"]],[C,"other-agent",["sandbox:write"]]].map(async ([token,id,scopes])=>({id,scopes,token_sha256:await hash(token),expires_at:"2099-01-01T00:00:00Z"}))));
+ const issuer=await req(e,"/api/admin/issuers",{token:admin,data:{legal_name:"Fixture issuer"}});
+ const draft={name:"Fixture growth",sector:"Services",country:"Canada",instrument:"Proposed equity",description:"Fixture operating business only",target_minor:1000000,min_minor:10000};
+ const o=await req(e,"/api/issuer/offers",{token:issuer.body.access_key,data:draft});assert.equal(o.status,201);
+ const base="/api/admin/deal-rooms";
+ assert.equal((await req(e,base,{token:admin,data:{offer_id:o.body.id}})).status,404);
+ await req(e,"/api/issuer/offers/"+o.body.id+"/submit",{token:issuer.body.access_key,data:{evidence:[]}});
+ await req(e,"/api/admin/offers/"+o.body.id+"/preview",{token:admin,data:{confirm_public_preview:true,evidence:[]}});
+ const room=await req(e,base,{token:admin,data:{offer_id:o.body.id}});assert.equal(room.status,201);
+ const rid=room.body.id,entries="/api/deal-rooms/"+rid+"/entries",members=base+"/"+rid+"/members";
+ assert.equal((await req(e,entries,{token:A})).status,404);
+ assert.equal((await req(e,entries,{token:C})).status,401);
+ for(const [principal_id,role] of [["issuer-agent","issuer"],["investor-agent","investor"]])assert.equal((await req(e,members,{token:admin,data:{principal_id,role,revoke:false}})).status,200);
+ assert.equal((await req(e,"/api/deal-rooms",{token:A})).body.rooms.length,1);
+ const q={request_id:"question_req_123456",kind:"question",body:"What evidence is available?"};
+ const first=await req(e,entries,{token:B,data:q});assert.equal(first.status,201);
+ assert.equal((await req(e,entries,{token:B,data:q})).body.id,first.body.id);
+ assert.equal((await req(e,entries,{token:B,data:{...q,body:"changed"}})).status,409);
+ const a=await req(e,entries,{token:A,data:{request_id:"response_req_123456",kind:"response",body:"Fixture document reference",parent_id:first.body.id}});assert.equal(a.status,201);
+ const p=await req(e,entries,{token:A,data:{request_id:"proposal_req_123456",kind:"proposal",body:"Nonbinding fixture terms"}});assert.equal(p.status,201);assert.equal(p.body.binding,false);
+ const withdraw={request_id:"withdraw_req_123456",kind:"withdrawal",body:"Withdraw fixture terms",parent_id:p.body.id};
+ assert.equal((await req(e,entries,{token:B,data:withdraw})).status,409);
+ assert.equal((await req(e,entries,{token:A,data:withdraw})).status,201);
+ assert.equal((await req(e,entries,{token:B})).body.entries.length,4);
+ const agent=await req(e,"/api/agent",{token:A,data:{operation:"get_deal_entries",arguments:{room_id:rid}}});assert.equal(agent.body.entries.length,4);
+ const replay=await req(e,"/api/agent",{token:B,data:{operation:"append_deal_entry",arguments:{room_id:rid,...q}}});assert.equal(replay.body.id,first.body.id);
+ const denied=await req(e,"/api/agent",{token:C,data:{operation:"get_deal_entries",arguments:{room_id:rid}}});assert.ok(denied.body.error);
+
+ await req(e,members,{token:admin,data:{principal_id:"investor-agent",role:"investor",revoke:true}});
+ assert.equal((await req(e,entries,{token:B})).status,404);
+ await req(e,base+"/"+rid+"/close",{token:admin,data:{}});
+ assert.equal((await req(e,entries,{token:A,data:{...q,request_id:"another_req_123456"}})).status,409);
+ assert.equal((await req(e,entries,{token:A})).status,200);
+});
