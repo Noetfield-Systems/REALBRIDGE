@@ -25,7 +25,7 @@ const worker={async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.m
  }
  if(p==="/.well-known/agent-card.json"&&m==="GET")return json(agentCard(u.origin,"worker"));
  if(!p.startsWith("/api/"))return env.ASSETS.fetch(req);
- const growth=await genesisRoute(req,env);if(growth)return growth;
+ const growth=p==="/api/p0-inquiry"?null:await genesisRoute(req,env);if(growth)return growth;
  if(p==="/api/health"&&m==="GET"){let db=false;try{await env.DB.prepare("SELECT 1").first();db=true;}catch{}return json({service:"realbridge",mode:"preview",live_investing:false,intake_ready:db,feedback_ready:db&&await feedbackReady(env)});}
  if(p==="/api/offers"&&m==="GET"){if(!env.DB)return json({offers:[],mode:"preview"});try{const {results}=await env.DB.prepare("SELECT id,name,sector,country,instrument,description,target_minor,min_minor,currency,state,terms_version,evidence_json,updated_at FROM offers WHERE state='public_preview' ORDER BY updated_at DESC LIMIT 100").all();return json({offers:results.map(({evidence_json,...o})=>({...o,evidence:JSON.parse(evidence_json)})),mode:"preview"});}catch{return fail("Catalog temporarily unavailable",503);}}
  if(p==="/api/sandbox"&&m==="GET")return json(SAMPLE);
