@@ -24,3 +24,6 @@ The issuer capital planner at /#/business/capital-plan runs local hypothetical C
 
 ## Human + Agent discovery
 See [UHAIL adoption](docs/UHAIL_ADOPTION.md). Canonical discovery: `/.well-known/uhail.json`, `/openapi.json` and `/api/mcp`. `npm run verify:live` checks public discovery, not indexing, signed enquiry delivery or settlement.
+
+## Genesis / Work With Us
+See [P0 community growth](docs/P0_COMMUNITY_GROWTH.md) for the Vercel community runtime, operator queue, venture interest, migration and release requirements.
