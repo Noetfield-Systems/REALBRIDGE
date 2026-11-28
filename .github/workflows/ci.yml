@@ -10,5 +10,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm install --omit=dev --ignore-scripts --no-package-lock
       - run: npm test
       - run: node --check public/app.js && node --check public/platform-ui.js && node --check public/testnet.js && node --check public/showcase.js && node --check public/care-ui.js && node --check src/care.js && node --check src/passport.js && node --check public/passport-model.js && node --check public/passport-ui.js && node --check src/worker.js && node --check src/platform.js
