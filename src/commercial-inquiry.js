@@ -27,3 +27,15 @@ export function validateTransition(x){
 export function isReplay(row,x){
  return row.from_status===x.from_status&&row.to_status===x.to_status&&Number(row.resulting_version)===x.expected_version+1&&row.assigned_owner===x.assigned_owner&&row.next_action===x.next_action&&row.evidence_ref===x.evidence_ref&&(row.next_action_at?new Date(row.next_action_at).toISOString():null)===x.next_action_at;
 }
+
+export function commercialSummary(rows,asOf){
+ const by_status=Object.fromEntries(statuses.map(s=>[s,0]));
+ let total=0,unassigned=0,overdue=0,unknown_status=0;
+ for(const row of rows){
+  const n=Number(row.total),u=Number(row.unassigned),o=Number(row.overdue);
+  if(![n,u,o].every(v=>Number.isSafeInteger(v)&&v>=0)||u>n||o>n)throw Error("Invalid summary counts");
+  total+=n;unassigned+=u;overdue+=o;
+  if(Object.hasOwn(by_status,row.status))by_status[row.status]+=n;else unknown_status+=n;
+ }
+ return {as_of:asOf,by_status,total,open:total-by_status.contracted-by_status.closed_lost,unassigned_open:unassigned,overdue_open:overdue,unknown_status,real_investing:false,notice:"Workflow counts, not verified signatures, payments or investment totals"};
+}
