@@ -10,7 +10,7 @@ const same=(a,b)=>typeof a==="string"&&typeof b==="string"&&a.length===b.length&
 function authenticate(req){
  const t=req.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{32,256})$/)?.[1];if(!t)return null;
  const entries=JSON.parse(process.env.REALBRIDGE_AGENT_PRINCIPALS_JSON||"[]");
- const h=hash(t);return entries.find(p=>/^[A-Za-z0-9_-]{1,80}$/.test(p.id)&&typeof p.email==="string"&&p.scopes?.includes("inquiry:write")&&Date.parse(p.expires_at)>Date.now()&&/^[a-f0-9]{64}$/.test(p.token_sha256)&&same(h,p.token_sha256))||null;
+ const h=hash(t);return Array.isArray(entries)?entries.find(p=>/^[A-Za-z0-9_-]{1,80}$/.test(p.id)&&typeof p.email==="string"&&Array.isArray(p.scopes)&&p.scopes.includes("inquiry:write")&&Date.parse(p.expires_at)>Date.now()&&/^[a-f0-9]{64}$/.test(p.token_sha256)&&same(h,p.token_sha256))||null:null;
 }
 const db=()=>process.env.REALBRIDGE_INTAKE_DATABASE_URL?neon(process.env.REALBRIDGE_INTAKE_DATABASE_URL):null;
 async function ready(){const sql=db();if(!sql)return false;try{await sql`SELECT id FROM p0_inquiries LIMIT 1`;return true;}catch{return false;}}
@@ -32,7 +32,7 @@ async function submit(p,a){
  if(e.audience!==x.audience||e.name!==x.name||e.email!==x.email||e.company!==x.company||e.country!==x.country||e.message!==x.message||e.consent_version!==x.consentVersion||e.source!==x.source)return {error:"Idempotency key already used with different input"};
  return {id,status:"received",real_investing:false,replayed:true};
 }
-export const adapter={authenticate,submit,async receipt(p,a){
+export const adapter={authenticate,permits:(p,s)=>Array.isArray(p?.scopes)&&p.scopes.includes(s),submit,async receipt(p,a){
  if(typeof a.request_id!=="string"||!/^[A-Za-z0-9_-]{16,80}$/.test(a.request_id)||Object.keys(a).length!==1)return {error:"Invalid request_id"};
  const sql=db();if(!sql)return {error:"Inquiry unavailable"};
  const d=hash("realbridge:mcp:inquiry:"+p.id+":"+a.request_id),id=d.slice(0,8)+"-"+d.slice(8,12)+"-4"+d.slice(13,16)+"-a"+d.slice(17,20)+"-"+d.slice(20,32),rate="agent:"+hash(p.id);
