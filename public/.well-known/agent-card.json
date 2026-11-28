@@ -1,0 +1,61 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "REALBRIDGE Research & Introduction Agent",
+  "description": "Business preview discovery, nonbinding sandbox analysis and authorized commercial introductions. No live offering.",
+  "url": "https://realbridge-showcase.vercel.app/api/a2a",
+  "preferredTransport": "JSONRPC",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "business-discovery",
+      "name": "Business discovery",
+      "description": "Retrieve public business previews, readiness and fictional sandbox information.",
+      "tags": [
+        "RWA",
+        "research"
+      ],
+      "examples": [
+        "list_business_previews"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    },
+    {
+      "id": "professional-introduction",
+      "name": "Professional introduction",
+      "description": "Authenticated principal may submit and reconcile a consented enquiry; not a financial transaction.",
+      "tags": [
+        "partnership",
+        "inquiry"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    }
+  ],
+  "securitySchemes": {
+    "agentBearer": {
+      "type": "http",
+      "scheme": "bearer"
+    }
+  },
+  "supportsAuthenticatedExtendedCard": false
+}
