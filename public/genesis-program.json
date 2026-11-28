@@ -1,0 +1,31 @@
+{
+  "name": "REALBRIDGE Genesis",
+  "season": 0,
+  "mode": "community-preview",
+  "entry": "/community.html",
+  "api": "/api/community?action=catalog",
+  "points": {
+    "transferable": false,
+    "cash_value": false,
+    "token_entitlement": false,
+    "registration": 100,
+    "verified_referral": 100
+  },
+  "campaigns": [
+    "education",
+    "verified-referrals",
+    "ambassadors",
+    "contributors",
+    "agent-discovery"
+  ],
+  "ecosystem_token": {
+    "status": "concept-only",
+    "allocation_promised": false
+  },
+  "business_tokens": {
+    "distinct": true,
+    "live_offerings": false
+  },
+  "social_channels": [],
+  "venture_funding": "/briefing.html#enquiry"
+}

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {joinInput,questInput,catalog,publicMember,roles} from '../src/community.js';
+const valid={name:'Example Member',email:'EXAMPLE@example.com',role:'ambassador',consent:true};
+test('join validates consent, role, email and referral',()=>{assert.equal(joinInput(valid).email,'example@example.com');for(const patch of [{consent:false},{email:'x'},{role:'invalid'},{ref:'bad'},{website:'bot'}])assert.throws(()=>joinInput({...valid,...patch}));assert.ok(roles.includes('venture-investor'));});
+test('quest answers validated on server, not in catalog',()=>{assert.equal(questInput({quest:'rwa-basics',answer:0}).points,30);assert.throws(()=>questInput({quest:'rwa-basics',answer:1}));assert.ok(catalog().every(x=>!('answer'in x)));});
+test('member response contains no identity or bearer secret and no token entitlement',()=>{const m=publicMember({id:'1',role:'member',referral_code:'a',verified:false,points:'100',email:'private',token_hash:'secret'});assert.equal(m.points,100);assert.equal(m.token_entitlement,false);assert.ok(!('email'in m)&&!('token_hash'in m));});
