@@ -1,4 +1,5 @@
 import {sandbox} from "./platform.js";
+import {dealRoom} from "./deal-room.js";
 import {previewQuote} from "./core.js";
 import {evidenceCoverage,matchPreviews} from "./evidence-matching.js";
 const hex=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,"0")).join("");
@@ -21,6 +22,16 @@ export function workerAdapter(worker,env,origin){
  const fetchRead=async path=>{const r=await worker.fetch(new Request(new URL(path,origin)),env);const data=await r.json();return r.ok?data:{error:data.error||"Service unavailable"};};
  return {
   authenticate:req=>authenticateWorker(req,env),permits,
+  async deals(p,name,args){
+   if(!permits(p,"deal:participate"))return {error:"Scoped authorization required"};
+   const list=name==="list_deal_rooms",write=name==="append_deal_entry";
+   const path=list?"/api/deal-rooms":"/api/deal-rooms/"+args.room_id+"/entries";
+   const method=write?"POST":"GET";
+   const {room_id,...entry}=args;
+   const req=new Request(new URL(path,origin),{method,...(write?{headers:{"content-type":"application/json"},body:JSON.stringify(entry)}:{})});
+   const result=await dealRoom(req,env,path,method,p);
+   return result?await result.json():{error:"Operation unavailable"};
+  },
   async offer(a){return fetchRead("/api/offers/"+a.offer_id);},
   async evidence(name,args){
    if(name==="filter_business_previews"){const data=await fetchRead("/api/offers");if(data.error)return data;try{return matchPreviews(data,args);}catch{return {error:"Invalid preview criteria or catalog"};}}
