@@ -21,6 +21,11 @@
       "method": "GET",
       "path": "/api/testnet/config",
       "description": "Testnet configuration, not real investing."
+    },
+    {
+      "method": "GET",
+      "path": "/api/p0-inquiry",
+      "description": "Vercel professional enquiry readiness; not private inquiry data."
     }
   ],
   "human_routes": [
@@ -29,7 +34,10 @@
     "/#/business/apply",
     "/#/investor",
     "/#/partner",
-    "/#/docs"
+    "/#/docs",
+    "/dubai.html",
+    "/gcc.html",
+    "/briefing.html#enquiry"
   ],
   "conditional_actions": [
     {
@@ -43,7 +51,26 @@
       "path": "/api/intake",
       "availability": "Operational Worker with actual intake readiness; same-origin browser only",
       "scope": "Consented enquiry; not investment commitment"
+    },
+    {
+      "method": "POST",
+      "path": "/api/p0-inquiry",
+      "availability": "Vercel readiness true; same-origin browser",
+      "scope": "Consented professional enquiry; not an investment commitment"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp",
+      "operation": "submit_professional_inquiry",
+      "availability": "Authorized principal with inquiry:write and ready backend; durable request_id",
+      "scope": "Consented professional enquiry for represented principal"
     }
   ],
-  "agent_auth": "No delegated write or financial execution permission in this preview. Public read endpoints only. Never transmit secrets or private documents."
+  "agent_auth": "Public reads require no credentials. Scoped MCP enquiry submission is conditional; no verified live Action profile or financial permissions. Do not transmit keys or sensitive documents.",
+  "discovery": {
+    "uhail": "/.well-known/uhail.json",
+    "openapi": "/openapi.json",
+    "mcp": "/api/mcp",
+    "llms": "/llms.txt"
+  }
 }

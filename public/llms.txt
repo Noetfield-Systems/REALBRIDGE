@@ -10,3 +10,5 @@
 - [Public previews](https://realbridge-showcase.vercel.app/api/offers): empty when no previews exist; never interpret sample as a live offering.
 
 Human enquiries are available through the briefing page subject to actual intake readiness. MCP endpoint: https://realbridge-showcase.vercel.app/api/mcp (Streamable HTTP, public reads; authorized inquiry tool available only to configured principals). No live checkout or settlement.
+
+- [Professional inquiry status](https://realbridge-showcase.vercel.app/api/p0-inquiry): separate Vercel intake readiness; not an investment service.

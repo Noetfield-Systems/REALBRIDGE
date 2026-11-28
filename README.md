@@ -20,4 +20,7 @@ The /#/testnet route supports Base Sepolia mock-credit approval, fictional busin
 The [Product & Brand North Star](docs/PRODUCT_BRAND_NORTH_STAR.md) defines the stable product positioning, ICP, competitive quality target and shared UX standard for all surfaces.
 
 ## Capital planning and machine discovery
-The issuer capital planner at /#/business/capital-plan runs local hypothetical CAD scenarios without storing user inputs. It compares equity dilution, interest-only debt and a capped revenue-share example; it is not an offer, valuation, suitability assessment or recommendation. /realbridge-capabilities.json documents preview-only capabilities and links to runtime health; actual intake requires the Worker and D1. See AGENTS.md for public implementation requirements.
+The issuer capital planner at /#/business/capital-plan runs local hypothetical CAD scenarios without storing user inputs. It compares equity dilution, interest-only debt and a capped revenue-share example; it is not an offer, valuation, suitability assessment or recommendation. /realbridge-capabilities.json documents preview-only capabilities and links to runtime health; the operational Worker/D1 intake and separate Vercel professional enquiry endpoint have distinct readiness checks. See AGENTS.md for public implementation requirements.
+
+## Human + Agent discovery
+See [UHAIL adoption](docs/UHAIL_ADOPTION.md). Canonical discovery: `/.well-known/uhail.json`, `/openapi.json` and `/api/mcp`. `npm run verify:live` checks public discovery, not indexing, signed enquiry delivery or settlement.

@@ -13,6 +13,10 @@ test('advertised operations map to actual Vercel rewrites and JSON fixtures',()=
  for(const c of openapiCaps){
   const match=operations.find(([,v])=>v.get?.operationId===c.operation);
   assert.ok(match);assert.equal(c.effect,'read');
+  if(match[0]==='/api/p0-inquiry'){
+   const source=readFileSync(new URL('../api/p0-inquiry.js',import.meta.url),'utf8');
+   assert.ok(source.includes('ready:true'));assert.ok(match[1].get.responses['503']);continue;
+  }
   const rewrite=config.rewrites.find(r=>r.source===match[0]);assert.ok(rewrite);
   const data=parse(rewrite.destination.slice(1));
   const schema=match[1].get.responses['200'].content['application/json'].schema;
@@ -32,3 +36,5 @@ test('crawlable regional content linked from briefing and sitemap',()=>{
  }
  assert.match(read('robots.txt'),/Sitemap:/);assert.match(read('llms.txt'),/openapi\.json/);
 });
+
+test('secondary capabilities link to canonical UHAIL and inquiry readiness',()=>{const caps=parse('realbridge-capabilities.json');assert.equal(caps.discovery.uhail,'/.well-known/uhail.json');assert.equal(parse('preview/health.json').professional_inquiry_status,'/api/p0-inquiry');assert.ok(caps.public_read.some(x=>x.path==='/api/p0-inquiry'));assert.ok(!parse('.well-known/uhail.json').profiles.includes('action'));});
