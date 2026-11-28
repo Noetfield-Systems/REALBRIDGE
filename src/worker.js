@@ -2,19 +2,23 @@ import {validateIntake,SAMPLE} from "./core.js";
 import {platform} from "./platform.js";
 import {care} from "./care.js";
 import {passport} from "./passport.js";
+import {validateFeedback} from "./feedback.js";
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers});
 const fail=(message,status=400)=>json({error:message},status);
 async function body(req){const t=await req.text();if(t.length>12000)throw Error("Request too large");return JSON.parse(t);}
 async function limit(req,env){const ip=req.headers.get("CF-Connecting-IP")||"local";const hour=Math.floor(Date.now()/3600000);const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip+":"+hour));const bucket=Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");const r=await env.DB.prepare("INSERT INTO intake_limits(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind(bucket,(hour+2)*3600000).first();return r.hits<=8;}
 function admin(req,env){return Boolean(env.ADMIN_TOKEN&&req.headers.get("authorization")==="Bearer "+env.ADMIN_TOKEN);}
+async function feedbackReady(env){try{await env.DB.prepare("SELECT id FROM market_feedback LIMIT 1").first();return true;}catch{return false;}}
 export default {async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.method;
  if(!p.startsWith("/api/"))return env.ASSETS.fetch(req);
- if(p==="/api/health"&&m==="GET"){let db=false;try{await env.DB.prepare("SELECT 1").first();db=true;}catch{}return json({service:"realbridge",mode:"preview",live_investing:false,intake_ready:db});}
+ if(p==="/api/health"&&m==="GET"){let db=false;try{await env.DB.prepare("SELECT 1").first();db=true;}catch{}return json({service:"realbridge",mode:"preview",live_investing:false,intake_ready:db,feedback_ready:db&&await feedbackReady(env)});}
  if(p==="/api/offers"&&m==="GET"){if(!env.DB)return json({offers:[],mode:"preview"});try{const {results}=await env.DB.prepare("SELECT id,name,sector,country,instrument,description,target_minor,min_minor,currency,state,terms_version,evidence_json,updated_at FROM offers WHERE state='public_preview' ORDER BY updated_at DESC LIMIT 100").all();return json({offers:results.map(({evidence_json,...o})=>({...o,evidence:JSON.parse(evidence_json)})),mode:"preview"});}catch{return fail("Catalog temporarily unavailable",503);}}
  if(p==="/api/sandbox"&&m==="GET")return json(SAMPLE);
  if(p==="/api/testnet/config"&&m==="GET"){const a=env.TESTNET_MARKET_ADDRESS||"";return json({chain_id:84532,chain_name:"Base Sepolia",market_address:/^0x[a-fA-F0-9]{40}$/.test(a)&&!/^0x0{40}$/i.test(a)?a:null,mode:"testnet",real_investing:false});}
  if(m==="POST"&&req.headers.get("origin")!==u.origin)return fail("Invalid origin",403);
+ if(p==="/api/feedback"&&m==="POST"){let x;try{x=validateFeedback(await body(req));}catch{return fail("Invalid feedback");}try{if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO market_feedback(id,audience,relevance,priority,created_at) VALUES(?,?,?,?,?)").bind(id,x.audience,x.relevance,x.priority,now),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"feedback.created",id,now)]);return json({id,status:"received"},201);}catch{return fail("Feedback unavailable; please use your invitation reply",503);}}
+ if(p==="/api/admin/feedback"&&m==="GET"){if(!admin(req,env))return fail("Unauthorized",401);try{const {results}=await env.DB.prepare("SELECT id,audience,relevance,priority,created_at FROM market_feedback ORDER BY created_at DESC LIMIT 100").all();return json({items:results});}catch{return fail("Feedback unavailable",503);}}
  if(p==="/api/intake"&&m==="POST"){try{const x=validateIntake(await body(req));if(!env.DB)return fail("Intake unavailable; please retry",503);if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO intake(id,kind,email,name,company,country,detail,consent_version,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,x.kind,x.email,x.name,x.company,x.country,x.detail,x.consent_version,now),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"intake.created",id,now)]);return json({id,status:"received"},201);}catch(e){if(e instanceof SyntaxError||/^Invalid|^Select|^Request/.test(e.message))return fail("Invalid form; check your entries");return fail("Unable to save request; please retry",503);}}
  const passportRoute=await passport(req,env,p,m);if(passportRoute)return passportRoute;
  const careRoute=await care(req,env,p,m);if(careRoute)return careRoute;

@@ -30,3 +30,6 @@ Browser regression checks at 360, 768 and 1440px validate landing, investor port
 
 ## Gulf private-capital edition
 Founder-directed art direction: full-bleed photographic hero, deep midnight, restrained champagne accent, editorial hierarchy, global private-market positioning for Gulf investors and family offices. Preserve independent brand, Canadian initial supply corridor and honest product-preview disclosures. Dubai skyline photography is illustrative; no Gulf office, license or partnership implied. This edition supersedes previous landing composition while preserving common product controls and routes.
+
+## P0 investor edition
+Full-bleed photography with original REALBRIDGE identity motif; actual links into the existing product; commercial thesis distinguishes proposed revenue from proven results; enquiry form requests consent and stores a server-confirmed receipt through a Vercel-only adapter to isolated Neon project realbridge-market-inquiries. Existing Cloudflare/D1 feedback and product backend remain unchanged. Vercel CSP permits only the specific image/font origins needed. No claims of live offerings, actual returns, licenses or regional offices. Browser CI checks local UI with mocked inquiry receipts; production database receipt must be independently verified. No outreach sent by this release.
