@@ -54,3 +54,57 @@ body.rb-marketing.rb-gulf .gulf-hero h1{font-size:clamp(49px,5.55vw,85px);letter
 .feedback-band{background:#152a3b}.feedback-layout #send-feedback:not([hidden]){display:inline-flex;width:100%;margin-top:14px}.feedback-layout #send-feedback[hidden]{display:none}
 @media(max-width:1000px){.gulf-hero-inner{column-gap:22px}.hero-signature{max-width:380px}.thesis-grid,.enquiry-layout{gap:36px}.thesis-band{padding:65px 0}.tour-content{padding:24px;gap:20px}}
 @media(max-width:700px){.gulf-hero-inner{display:flex;flex-direction:column;align-items:stretch}.hero-copy{max-width:none}.hero-signature{display:none}.gulf-hero-foot{margin-top:auto}.thesis-band{padding:46px 0}.thesis-grid,.enquiry-layout,.tour-content{grid-template-columns:1fr;gap:24px}.thesis-grid h2{font-size:38px}.thesis-grid>div>p{font-size:15px}.thesis-factors article{padding:17px 0}.tour-nav{padding:13px 14px}.tour-preview{display:none}.tour-links{font-size:11px;gap:10px}.tour-content{padding:15px}.tour-feature{padding:18px}.tour-footer{padding:12px 14px}.enquiry-layout{padding:48px 0}.enquiry-layout form{padding:19px}.enquiry-fields{grid-template-columns:1fr;gap:12px}body.rb-marketing.rb-gulf .gulf-hero h1{font-size:clamp(36px,10.6vw,61px)}}
+
+/* V6 — editorial capital: cinematic image, quiet typography, asymmetric editorial rhythm. */
+body.rb-marketing.rb-gulf{--g-paper:#f4f1eb;--g-ink:#202520;--g-dark:#101d1c;--g-mid:#1e302d;--g-gold:#e8d3ab;--g-gold-ink:#796344;--g-line:#d4d1c8;--g-serif:"Playfair Display",Georgia,serif;background:var(--g-paper)}
+body.rb-gulf h2{font-family:var(--g-serif);font-weight:400;letter-spacing:-.045em;line-height:1.09}
+body.rb-marketing.rb-gulf .shell{width:min(1440px,88%)}
+body.rb-marketing.rb-gulf .top{min-height:92px;border-color:#ffffff36}
+body.rb-marketing.rb-gulf .top .brand{font-size:26px;letter-spacing:-.075em}
+body.rb-marketing.rb-gulf .top .brand-mark{border:0;width:30px}
+body.rb-marketing.rb-gulf .button{border-radius:2px;min-height:54px;letter-spacing:-.015em}
+body.rb-marketing.rb-gulf .gulf-hero{min-height:100svh;background:#111e1e}
+body.rb-marketing.rb-gulf .hero-mosaic img{filter:saturate(.62) contrast(1.04) brightness(.92);object-position:60% 56%;animation:rb-cinema 12s cubic-bezier(.18,.7,.2,1) both}
+@keyframes rb-cinema{from{transform:scale(1.075)}to{transform:scale(1)}}
+body.rb-marketing.rb-gulf .gulf-shade{background:linear-gradient(90deg,#0b1819ed 0%,#0b1819b5 29%,#0b181938 65%,#0b18190a 100%),linear-gradient(0deg,#101b1bea 0%,#101b1b00 33%,#101b1b00 70%,#101b1b80 100%)}
+body.rb-marketing.rb-gulf .gulf-hero-inner{grid-template-columns:minmax(0,1.6fr) minmax(0,.6fr);grid-template-rows:1fr auto;min-height:100svh;padding-top:135px;padding-bottom:28px;gap:28px}
+body.rb-marketing.rb-gulf .hero-copy{padding:36px 0 52px;margin:0;animation:rb-enter 850ms cubic-bezier(.2,.75,.2,1) both}
+@keyframes rb-enter{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+body.rb-marketing.rb-gulf .gulf-hero h1{font-family:var(--g-serif);font-size:clamp(58px,7.7vw,118px);font-weight:400;letter-spacing:-.06em;line-height:.99;margin:32px 0;color:#f8f4eb}
+body.rb-marketing.rb-gulf .gulf-hero h1 span{color:#e9d7b2;white-space:normal}
+body.rb-marketing.rb-gulf .gulf-hero .lead{max-width:550px;font-size:clamp(17px,1.45vw,20px);line-height:1.65;color:#e1e5e2}
+body.rb-marketing.rb-gulf .gulf-hero .button-dark{background:#ebddbd;border-color:#ebddbd;color:#192521}
+body.rb-marketing.rb-gulf .gulf-hero .button-plain{background:transparent;border-color:#fff8}
+body.rb-marketing.rb-gulf .hero-signature{align-self:end;justify-self:end;padding:0 0 28px;max-width:360px;animation:rb-enter 1s .15s both}
+.corridor{border-top:1px solid #e4d2ab99;padding:17px 0 0;color:#f4efe5}
+.corridor-label,.corridor-disclosure{display:block;font-size:10px;letter-spacing:.12em;color:#e3d2b2}
+.corridor-line{display:grid;grid-template-columns:auto minmax(25px,1fr) auto;align-items:end;gap:12px;margin:18px 0 12px}
+.corridor-line svg{width:100%;height:34px;color:#ebd8af}
+.corridor-line small,.corridor-line strong{display:block}.corridor-line small{font-size:8px;letter-spacing:.09em;white-space:nowrap;color:#deddd4}.corridor-line strong{font-family:var(--g-serif);font-weight:400;font-size:clamp(19px,2vw,30px);white-space:nowrap;line-height:1.2}.corridor-disclosure{font-size:9px;letter-spacing:.025em}
+body.rb-marketing.rb-gulf .trust-strip{padding:30px 0}
+body.rb-marketing.rb-gulf .thesis-band{background:var(--g-paper);padding:112px 0 90px;border-bottom:1px solid var(--g-line)}
+body.rb-marketing.rb-gulf .thesis-grid{grid-template-columns:1.15fr .85fr;gap:clamp(36px,8vw,135px)}
+body.rb-marketing.rb-gulf .thesis-grid h2,body.rb-marketing.rb-gulf .section-head h2,body.rb-marketing.rb-gulf .enquiry-copy h2,body.rb-marketing.rb-gulf .feedback-layout h2{font-size:clamp(42px,5.2vw,82px);font-weight:400;letter-spacing:-.055em}
+body.rb-marketing.rb-gulf .section-head{gap:clamp(28px,7vw,110px);margin-bottom:48px}
+body.rb-marketing.rb-gulf .section{padding:100px 0}
+body.rb-marketing.rb-gulf .sector-grid{gap:18px;grid-template-columns:1.35fr 1fr 1fr}
+body.rb-marketing.rb-gulf .sector-image{aspect-ratio:1.04}
+body.rb-marketing.rb-gulf .sector-image img{filter:saturate(.78)}
+body.rb-marketing.rb-gulf .sector-image>span{top:auto;bottom:13px;left:13px;background:#f4f1eb;color:#26332d}
+body.rb-marketing.rb-gulf .product-tour{background:#e6e3db}
+body.rb-marketing.rb-gulf .tour-window{background:#182725;border-color:#31413c;border-radius:2px;box-shadow:0 24px 70px #17272215}
+body.rb-marketing.rb-gulf .tour-feature{background:#f5f2ea;border-radius:2px}
+body.rb-marketing.rb-gulf .product-band{background:#142421}
+body.rb-marketing.rb-gulf .bento{background:#52605a;border-color:#52605a}
+body.rb-marketing.rb-gulf .bento-primary,body.rb-marketing.rb-gulf .bento-side{background:#1d302c}
+body.rb-marketing.rb-gulf .passport-preview{background:#f7f4ee;border-radius:2px}
+body.rb-marketing.rb-gulf .audience-band{background:#eae6dc}
+body.rb-marketing.rb-gulf .audience-grid{background:#c9c3b7;border-color:#c9c3b7}
+body.rb-marketing.rb-gulf .audience-grid article{background:#f4f1eb;padding:36px;transition:background .25s}
+body.rb-marketing.rb-gulf .audience-grid article:hover{background:#fffdf8}
+body.rb-marketing.rb-gulf .enquiry-band{background:#142421}
+body.rb-marketing.rb-gulf .enquiry-layout form{background:#f5f2ea;border-radius:2px}
+body.rb-marketing.rb-gulf .feedback-band{background:#243833}
+@media(max-width:1000px){body.rb-marketing.rb-gulf .gulf-hero-inner{grid-template-columns:1fr;grid-template-rows:1fr auto;gap:0}body.rb-marketing.rb-gulf .hero-signature{display:none}body.rb-marketing.rb-gulf .gulf-hero h1{font-size:clamp(56px,10vw,96px)}body.rb-marketing.rb-gulf .thesis-grid{grid-template-columns:1fr;gap:30px}body.rb-marketing.rb-gulf .section{padding:70px 0}}
+@media(max-width:700px){body.rb-marketing.rb-gulf .shell{width:90%}body.rb-marketing.rb-gulf .top{min-height:0;padding:10px 0 8px;gap:6px}body.rb-marketing.rb-gulf .top .brand{font-size:22px}body.rb-marketing.rb-gulf .gulf-hero-inner{display:flex;min-height:100svh;padding:125px 0 20px}body.rb-marketing.rb-gulf .hero-copy{padding:0;margin:0}body.rb-marketing.rb-gulf .gulf-hero h1{font-size:clamp(44px,11vw,72px);line-height:1.03;margin:20px 0;letter-spacing:-.055em}body.rb-marketing.rb-gulf .gulf-hero .lead{font-size:15px;line-height:1.55}body.rb-marketing.rb-gulf .gulf-hero .button{min-height:46px;font-size:11px;flex:1 1 140px}body.rb-marketing.rb-gulf .hero-mosaic{inset:28% 0 0}body.rb-marketing.rb-gulf .gulf-shade{background:linear-gradient(180deg,#101d1c 0%,#101d1c 26%,#101d1cbb 46%,#101d1c25 74%,#101d1ce0 100%)}body.rb-marketing.rb-gulf .gulf-hero-foot:before{height:100px}body.rb-marketing.rb-gulf .section,body.rb-marketing.rb-gulf .thesis-band{padding:56px 0}body.rb-marketing.rb-gulf .section-head{gap:18px;margin-bottom:25px}body.rb-marketing.rb-gulf .thesis-grid h2,body.rb-marketing.rb-gulf .section-head h2,body.rb-marketing.rb-gulf .enquiry-copy h2,body.rb-marketing.rb-gulf .feedback-layout h2{font-size:clamp(38px,9.8vw,54px)}body.rb-marketing.rb-gulf .sector-grid{grid-template-columns:1fr;gap:22px}body.rb-marketing.rb-gulf .sector-image{aspect-ratio:1.6}body.rb-marketing.rb-gulf .audience-grid article{padding:24px}body.rb-marketing.rb-gulf .trust-strip{padding:19px 0}}
+@media(prefers-reduced-motion:reduce){body.rb-marketing.rb-gulf .hero-mosaic img,body.rb-marketing.rb-gulf .hero-copy,body.rb-marketing.rb-gulf .hero-signature{animation:none!important}}
