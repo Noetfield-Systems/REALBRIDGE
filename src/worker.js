@@ -1,3 +1,4 @@
+import {mcp} from "./mcp.js";
 import {validateIntake,SAMPLE} from "./core.js";
 import {platform} from "./platform.js";
 import {care} from "./care.js";
@@ -10,7 +11,13 @@ async function body(req){const t=await req.text();if(t.length>12000)throw Error(
 async function limit(req,env){const ip=req.headers.get("CF-Connecting-IP")||"local";const hour=Math.floor(Date.now()/3600000);const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip+":"+hour));const bucket=Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");const r=await env.DB.prepare("INSERT INTO intake_limits(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind(bucket,(hour+2)*3600000).first();return r.hits<=8;}
 function admin(req,env){return Boolean(env.ADMIN_TOKEN&&req.headers.get("authorization")==="Bearer "+env.ADMIN_TOKEN);}
 async function feedbackReady(env){try{await env.DB.prepare("SELECT id FROM market_feedback LIMIT 1").first();return true;}catch{return false;}}
-export default {async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.method;
+const worker={async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.method;
+ if(p==="/api/mcp")return mcp(req,{async read(name){
+  const paths={get_platform_status:"/api/health",list_business_previews:"/api/offers",get_testnet_config:"/api/testnet/config",get_inquiry_status:"/api/health"};
+  const response=await worker.fetch(new Request(new URL(paths[name],u.origin)),env);
+  const data=await response.json();if(!response.ok)return {error:data.error||"Service unavailable"};
+  return name==="get_inquiry_status"?{ready:data.intake_ready===true,mode:"preview",real_investing:false}:data;
+ }});
  if(!p.startsWith("/api/"))return env.ASSETS.fetch(req);
  if(p==="/api/health"&&m==="GET"){let db=false;try{await env.DB.prepare("SELECT 1").first();db=true;}catch{}return json({service:"realbridge",mode:"preview",live_investing:false,intake_ready:db,feedback_ready:db&&await feedbackReady(env)});}
  if(p==="/api/offers"&&m==="GET"){if(!env.DB)return json({offers:[],mode:"preview"});try{const {results}=await env.DB.prepare("SELECT id,name,sector,country,instrument,description,target_minor,min_minor,currency,state,terms_version,evidence_json,updated_at FROM offers WHERE state='public_preview' ORDER BY updated_at DESC LIMIT 100").all();return json({offers:results.map(({evidence_json,...o})=>({...o,evidence:JSON.parse(evidence_json)})),mode:"preview"});}catch{return fail("Catalog temporarily unavailable",503);}}
@@ -26,3 +33,5 @@ export default {async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req
  if(p==="/api/admin/intake"&&m==="GET"){if(!admin(req,env))return fail("Unauthorized",401);const {results}=await env.DB.prepare("SELECT * FROM intake ORDER BY created_at DESC LIMIT 100").all();return json({items:results});}
  return fail("Not found",404);
 },async scheduled(_event,env){await env.DB.prepare("DELETE FROM intake_limits WHERE expires_at < ?").bind(Date.now()).run();}};
+
+export default worker;
