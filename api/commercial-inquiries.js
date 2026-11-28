@@ -1,6 +1,6 @@
 import {neon} from "@neondatabase/serverless";
 import {randomUUID} from "node:crypto";
-import {authenticateOperator,validateTransition,isReplay,statuses,uuid} from "../src/commercial-inquiry.js";
+import {authenticateOperator,validateTransition,isReplay,statuses,uuid,commercialSummary} from "../src/commercial-inquiry.js";
 export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  const send=(status,body)=>res.status(status).json(body);
@@ -11,6 +11,12 @@ export default async function handler(req,res){
  try{
  if(req.method==="GET"){
   const q=req.query||{},id=q.id,status=q.status??null;
+  if(q.view!==undefined){
+   if(q.view!=="summary"||Object.keys(q).some(k=>k!=="view"))return send(400,{error:"Invalid summary query"});
+   const asOf=new Date().toISOString();
+   const rows=await sql`SELECT status,count(*) AS total,count(*) FILTER (WHERE status NOT IN ('contracted','closed_lost') AND assigned_owner='') AS unassigned,count(*) FILTER (WHERE status NOT IN ('contracted','closed_lost') AND next_action_at<=${asOf}::timestamptz) AS overdue FROM public.p0_inquiries GROUP BY status`;
+   return send(200,commercialSummary(rows,asOf));
+  }
   if(id!==undefined){
    if(typeof id!=="string"||!uuid.test(id))return send(400,{error:"Invalid inquiry ID"});
    const rows=await sql`SELECT id,created_at,audience,name,email,company,country,message,source,status,version,assigned_owner,next_action,next_action_at,updated_at FROM public.p0_inquiries WHERE id=${id}::uuid`;
