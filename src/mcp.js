@@ -20,6 +20,7 @@ export const sandboxTools=[
  read("get_sandbox_quote","Read own simulated quote and receipt.",object(["quote_id"],{quote_id:quoteId})),
  write("acknowledge_sandbox_quote","Explicitly acknowledge a nonfinancial simulation.",object(["quote_id","acknowledged"],{quote_id:quoteId,acknowledged:{type:"boolean",const:true}})),
  write("simulate_sandbox_checkout","Complete acknowledged fictional checkout; never move funds.",object(["quote_id"],{quote_id:quoteId})),
+ write("cancel_sandbox_quote","Cancel your uncompleted simulated quote; no financial refund is involved.",object(["quote_id"],{quote_id:quoteId})),
  read("get_sandbox_portfolio","Read own simulated positions.")
 ];
 export const offerTool=read("get_business_preview","Read a published business preview by ID.",object(["offer_id"],{offer_id:quoteId}));
@@ -30,7 +31,7 @@ export function availableTools(adapter,principal){
 export function validArgs(schema,args){
  if(!args||typeof args!=="object"||Array.isArray(args))return false;
  if((schema.required||[]).some(k=>!Object.hasOwn(args,k)))return false;
- return Object.entries(args).every(([k,v])=>{const p=schema.properties[k];if(!p)return false;if(p.type==="string"&&typeof v!=="string")return false;if(p.type==="boolean"&&typeof v!=="boolean")return false;return !(p.enum&&!p.enum.includes(v)||Object.hasOwn(p,"const")&&p.const!==v||p.pattern&&!new RegExp(p.pattern).test(v)||p.minLength!==undefined&&v.length<p.minLength||p.maxLength!==undefined&&v.length>p.maxLength);});
+ return Object.entries(args).every(([k,v])=>{if(!Object.hasOwn(schema.properties,k))return false;const p=schema.properties[k];if(p.type==="string"&&typeof v!=="string")return false;if(p.type==="boolean"&&typeof v!=="boolean")return false;return !(p.enum&&!p.enum.includes(v)||Object.hasOwn(p,"const")&&p.const!==v||p.pattern&&!new RegExp(p.pattern).test(v)||p.minLength!==undefined&&v.length<p.minLength||p.maxLength!==undefined&&v.length>p.maxLength);});
 }
 export async function invoke(adapter,principal,name,args={}){
  const tool=allTools.find(t=>t.name===name);
