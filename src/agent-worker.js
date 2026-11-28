@@ -32,7 +32,7 @@ export function workerAdapter(worker,env,origin){
    if(!permits(principal,"sandbox:write"))return {error:"Scoped authorization required"};
    if(!env.DB)return {error:"Sandbox database unavailable"};
    const identity=await sandboxIdentity(principal,name==="create_sandbox_quote"?args.request_id:null);
-   const paths={create_sandbox_quote:["POST","/api/sandbox/quotes",{amount:args.amount}],get_sandbox_quote:["GET","/api/sandbox/quotes/"+args.quote_id],acknowledge_sandbox_quote:["POST","/api/sandbox/quotes/"+args.quote_id+"/acknowledge",{acknowledged:args.acknowledged}],simulate_sandbox_checkout:["POST","/api/sandbox/quotes/"+args.quote_id+"/simulate",{}],get_sandbox_portfolio:["GET","/api/sandbox/portfolio"]};
+   const paths={create_sandbox_quote:["POST","/api/sandbox/quotes",{amount:args.amount}],get_sandbox_quote:["GET","/api/sandbox/quotes/"+args.quote_id],acknowledge_sandbox_quote:["POST","/api/sandbox/quotes/"+args.quote_id+"/acknowledge",{acknowledged:args.acknowledged}],simulate_sandbox_checkout:["POST","/api/sandbox/quotes/"+args.quote_id+"/simulate",{}],cancel_sandbox_quote:["POST","/api/sandbox/quotes/"+args.quote_id+"/cancel",{}],get_sandbox_portfolio:["GET","/api/sandbox/portfolio"]};
    const route=paths[name];if(!route)return {error:"Unknown sandbox operation"};
    const [method,path,body]=route;
    const req=new Request(new URL(path,origin),{method,...(body?{body:JSON.stringify(body),headers:{"content-type":"application/json"}}:{})});
