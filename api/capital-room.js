@@ -2,13 +2,13 @@ import {neon} from "@neondatabase/serverless";
 import {randomUUID} from "node:crypto";
 import {authenticateOperator} from "../src/commercial-inquiry.js";
 import {uuid,hashKey,grantKey,roomToken,documentInput,grantInput} from "../src/capital-room.js";
-export default async function handler(req,res){
+export async function capitalRoom(req,res,runtime){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  const send=(s,x)=>res.status(s).json(x),action=req.query?.action;
- const db=process.env.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Storage unavailable"});const sql=neon(db);
+ const db=runtime.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Storage unavailable"});const sql=neon(db);
  try{
  if(req.method==="GET"&&action==="health"){await sql`SELECT id FROM rb_capital_documents LIMIT 1`;return send(200,{ready:true,access:"invitation-only",real_investing:false});}
- const op=authenticateOperator(req.headers.authorization,process.env.REALBRIDGE_AGENT_PRINCIPALS_JSON);
+ const op=authenticateOperator(req.headers.authorization,runtime.REALBRIDGE_AGENT_PRINCIPALS_JSON);
  if(["manage","document","grant","revoke"].includes(action)){
  if(!op||!op.scopes.includes("capital:manage"))return send(401,{error:"Scoped operator required"});
  if(req.method==="GET"&&action==="manage"){const documents=await sql`SELECT id,title,body,version,published,updated_at FROM rb_capital_documents ORDER BY updated_at DESC LIMIT 100`;const grants=await sql`SELECT id,inquiry_id,expires_at,revoked_at,created_at FROM rb_capital_grants ORDER BY created_at DESC LIMIT 100`;return send(200,{documents,grants});}
@@ -31,3 +31,5 @@ export default async function handler(req,res){
  const rows=await sql`WITH g AS (SELECT id FROM rb_capital_grants WHERE token_hash=${h} AND revoked_at IS NULL AND expires_at>now()), d AS (SELECT id,title,body,version,updated_at FROM rb_capital_documents WHERE id=${id}::uuid AND published), logged AS (INSERT INTO rb_capital_access_events(id,grant_id,document_id,document_version) SELECT ${randomUUID()},g.id,d.id,d.version FROM g CROSS JOIN d RETURNING document_id) SELECT d.* FROM d JOIN logged ON logged.document_id=d.id`;return rows.length?send(200,rows[0]):send(404,{error:"Document unavailable or invitation expired"});
  }catch{return send(503,{error:"Capital room operation unavailable or unconfirmed"});}
 }
+
+export default function handler(req,res){return capitalRoom(req,res,process.env);}

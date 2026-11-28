@@ -1,9 +1,9 @@
 import {neon} from "@neondatabase/serverless";
 import {digest,randomKey,validKey,normalizeEmail,authBucket,emailConfigured,deliverCode} from "../src/genesis-identity.js";
-export default async function handler(req,res){
+export async function genesisAuth(req,res,runtime){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  const send=(s,x)=>res.status(s).json(x),action=req.query?.action;
- const configured=emailConfigured(process.env),db=process.env.REALBRIDGE_INTAKE_DATABASE_URL;
+ const configured=emailConfigured(runtime),db=runtime.REALBRIDGE_INTAKE_DATABASE_URL;
  if(!db)return send(503,{ready:false,error:"Storage unavailable"});
  const sql=neon(db);
  try{
@@ -22,7 +22,7 @@ export default async function handler(req,res){
  if(!await rate("auth-email",email,3))return send(202,generic);
  const m=(await sql`SELECT id FROM rb_community_members WHERE email=${email}`)[0];if(!m)return send(202,generic);
  const code=randomKey(),hashed=digest(code);await sql`INSERT INTO rb_genesis_login_codes(member_id,code_hash,expires_at,consumed_at) VALUES(${m.id},${hashed},now()+interval '15 minutes',NULL) ON CONFLICT(member_id) DO UPDATE SET code_hash=excluded.code_hash,expires_at=excluded.expires_at,consumed_at=NULL`;
- try{await deliverCode(email,code,process.env);}catch{await sql`UPDATE rb_genesis_login_codes SET expires_at=now() WHERE member_id=${m.id} AND code_hash=${hashed}`;}
+ try{await deliverCode(email,code,runtime);}catch{await sql`UPDATE rb_genesis_login_codes SET expires_at=now() WHERE member_id=${m.id} AND code_hash=${hashed}`;}
  return send(202,generic);
  }
  if(action==="redeem"){
@@ -34,3 +34,5 @@ export default async function handler(req,res){
  return send(404,{error:"Unknown action"});
  }catch{return send(503,{error:"Authentication unavailable"});}
 }
+
+export default function handler(req,res){return genesisAuth(req,res,process.env);}
