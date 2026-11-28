@@ -9,4 +9,4 @@
 - [Platform status](https://realbridge-showcase.vercel.app/api/health): runtime or showcase availability.
 - [Public previews](https://realbridge-showcase.vercel.app/api/offers): empty when no previews exist; never interpret sample as a live offering.
 
-Human enquiries are available through the briefing page subject to actual intake readiness. No agent write, live checkout, or settlement claim is made.
+Human enquiries are available through the briefing page subject to actual intake readiness. MCP endpoint: https://realbridge-showcase.vercel.app/api/mcp (Streamable HTTP, public reads; authorized inquiry tool available only to configured principals). No live checkout or settlement.
