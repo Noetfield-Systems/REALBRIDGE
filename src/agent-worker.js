@@ -1,5 +1,6 @@
 import {sandbox} from "./platform.js";
 import {previewQuote} from "./core.js";
+import {evidenceCoverage,matchPreviews} from "./evidence-matching.js";
 const hex=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,"0")).join("");
 const equal=(a,b)=>{if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;};
 export async function authenticateWorker(req,env){
@@ -21,6 +22,13 @@ export function workerAdapter(worker,env,origin){
  return {
   authenticate:req=>authenticateWorker(req,env),permits,
   async offer(a){return fetchRead("/api/offers/"+a.offer_id);},
+  async evidence(name,args){
+   if(name==="filter_business_previews"){const data=await fetchRead("/api/offers");if(data.error)return data;try{return matchPreviews(data,args);}catch{return {error:"Invalid preview criteria or catalog"};}}
+   const data=await fetchRead("/api/offers/"+args.offer_id+"/passport");if(data.error)return data;
+   if(name==="get_business_passport")return data;
+   if(name==="get_evidence_coverage"){try{return evidenceCoverage(data);}catch{return {error:"Evidence unavailable"};}}
+   return {error:"Unknown evidence operation"};
+  },
   async read(name,args={}){
    if(name==="preview_sandbox_quote"){try{return {...previewQuote(args.amount),real_payment:false,legal_rights:false,notice:"Nonbinding simulation; no order created"};}catch{return {error:"Invalid sandbox amount"};}}
    const paths={get_sandbox_business:"/api/sandbox",get_platform_status:"/api/health",list_business_previews:"/api/offers",get_testnet_config:"/api/testnet/config",get_inquiry_status:"/api/health"};

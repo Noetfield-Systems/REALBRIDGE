@@ -24,9 +24,14 @@ export const sandboxTools=[
  read("get_sandbox_portfolio","Read own simulated positions.")
 ];
 export const offerTool=read("get_business_preview","Read a published business preview by ID.",object(["offer_id"],{offer_id:quoteId}));
-export const allTools=[...publicTools,offerTool,submitTool,receiptTool,...sandboxTools];
+export const evidenceTools=[
+ read("get_business_passport","Read published business passport; no private drafts.",object(["offer_id"],{offer_id:quoteId})),
+ read("get_evidence_coverage","Describe missing and published evidence sections; not verification or advice.",object(["offer_id"],{offer_id:quoteId})),
+ read("filter_business_previews","Filter published previews by exact criteria, not suitability or ranking.",object(["currency","amount"],{currency:{type:"string",pattern:"^[A-Za-z]{3}$"},amount:{type:"string",pattern:"^[0-9]{1,9}(\\.[0-9]{1,2})?$"},sector:{type:"string",minLength:1,maxLength:100},country:{type:"string",minLength:1,maxLength:80}}))
+];
+export const allTools=[...publicTools,offerTool,submitTool,receiptTool,...sandboxTools,...evidenceTools];
 export function availableTools(adapter,principal){
- return [...publicTools,...(adapter.offer?[offerTool]:[]),...(principal&&adapter.submit&&adapter.permits?.(principal,"inquiry:write")!==false?[submitTool]:[]),...(principal&&adapter.receipt&&adapter.permits?.(principal,"inquiry:write")!==false?[receiptTool]:[]),...(principal&&adapter.sandbox&&adapter.permits?.(principal,"sandbox:write")===true?sandboxTools:[])];
+ return [...publicTools,...(adapter.offer?[offerTool]:[]),...(adapter.evidence?evidenceTools:[]),...(principal&&adapter.submit&&adapter.permits?.(principal,"inquiry:write")!==false?[submitTool]:[]),...(principal&&adapter.receipt&&adapter.permits?.(principal,"inquiry:write")!==false?[receiptTool]:[]),...(principal&&adapter.sandbox&&adapter.permits?.(principal,"sandbox:write")===true?sandboxTools:[])];
 }
 export function validArgs(schema,args){
  if(!args||typeof args!=="object"||Array.isArray(args))return false;
@@ -36,6 +41,7 @@ export function validArgs(schema,args){
 export async function invoke(adapter,principal,name,args={}){
  const tool=allTools.find(t=>t.name===name);
  if(!tool||!validArgs(tool.inputSchema,args))return {error:"Invalid tool or arguments"};
+ if(evidenceTools.some(t=>t.name===name))return adapter.evidence?adapter.evidence(name,args):{error:"Operation unavailable on this runtime"};
  if(name===offerTool.name)return adapter.offer?adapter.offer(args):{error:"Operation unavailable on this runtime"};
  if(sandboxTools.some(t=>t.name===name)){if(!principal||adapter.permits?.(principal,"sandbox:write")!==true)return {error:"Scoped authorization required"};return adapter.sandbox?adapter.sandbox(principal,name,args):{error:"Operation unavailable on this runtime"};}
  if(name===submitTool.name||name===receiptTool.name){

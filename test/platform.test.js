@@ -41,3 +41,26 @@ test("Business Passport: versioned scoped drafts, no issuer self-review, public 
 });
 
  test("market feedback: structured, anonymous, persisted, private admin readback",async()=>{const e=env(),data={audience:"investor",relevance:"Highly relevant — explore further",priority:"Legal rights and evidence"};assert.equal((await req(e,"/api/health")).body.feedback_ready,true);assert.equal((await req(e,"/api/feedback",{data,origin:"https://wrong.test"})).status,403);assert.equal((await req(e,"/api/feedback",{data:{...data,email:"test@example.invalid"}})).status,400);assert.equal((await req(e,"/api/feedback",{data:{...data,relevance:"arbitrary"}})).status,400);const a=await req(e,"/api/feedback",{data});assert.equal(a.status,201);assert.equal(a.body.status,"received");assert.equal((await req(e,"/api/admin/feedback")).status,401);const q=await req(e,"/api/admin/feedback",{token:"test-admin"});assert.equal(q.body.items.length,1);assert.equal(q.body.items[0].id,a.body.id);assert.equal(q.body.items[0].audience,"investor");});
+
+test("public business evidence and exact matching are shared across agent transports",async()=>{
+ const e=env(),token="test-admin",a=await req(e,"/api/admin/issuers",{token,data:{legal_name:"Fixture issuer"}});
+ const draft={name:"Fixture expansion",sector:"Services",country:"Canada",instrument:"Proposed equity",description:"Fixture business expansion only",target_minor:1000000,min_minor:10000};
+ const o=await req(e,"/api/issuer/offers",{token:a.body.access_key,data:draft}),id=o.body.id;
+ assert.equal(o.status,201);
+ const call=async(operation,args,transport)=>{
+  const body=transport==="mcp"?{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:operation,arguments:args}}:transport==="a2a"?{jsonrpc:"2.0",id:1,method:"message/send",params:{message:{kind:"message",role:"user",messageId:"fixture",parts:[{kind:"data",data:{operation,arguments:args}}]}}}:{operation,arguments:args};
+  const response=await worker.fetch(new Request("https://rb.test/api/"+transport,{method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},body:JSON.stringify(body)}),e);
+  const x=await response.json();return transport==="mcp"?x.result?.structuredContent||x.error:transport==="a2a"?x.result?.parts[0].data||x.error:x;
+ };
+ assert.ok((await call("get_business_passport",{offer_id:id},"agent")).error);
+ await req(e,"/api/issuer/offers/"+id+"/submit",{token:a.body.access_key,data:{evidence:[]}});
+ await req(e,"/api/admin/offers/"+id+"/preview",{token,data:{confirm_public_preview:true,evidence:[]}});
+ const item={key:"identity",level:"document_reviewed",summary:"Fixture",source:"Fixture document",as_of:"2026-01-01"};
+ assert.equal((await req(e,"/api/admin/offers/"+id+"/passport",{token,data:{items:[item],confirm_public_preview:true}})).status,201);
+ for(const transport of ["agent","mcp","a2a"]){
+  const passport=await call("get_business_passport",{offer_id:id},transport);assert.equal(passport.offer_id,id);
+  const coverage=await call("get_evidence_coverage",{offer_id:id},transport);assert.deepEqual(coverage.document_reviewed,["identity"]);assert.equal(coverage.missing.length,9);assert.equal(coverage.live_investing,false);
+  const results=await call("filter_business_previews",{currency:"CAD",amount:"200",country:"Canada"},transport);assert.equal(results.matches.length,1);assert.equal(results.matches[0].offer_id,id);
+  const none=await call("filter_business_previews",{currency:"USD",amount:"200",country:"Canada"},transport);assert.equal(none.matches.length,0);
+ }
+});
