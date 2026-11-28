@@ -1,0 +1,73 @@
+/* REALBRIDGE System 1.0 — independent identity, one source of design tokens. */
+:root{
+ --rb-canvas:#f7f8fa;--rb-surface:#ffffff;--rb-subtle:#eef2f6;--rb-ink:#142237;--rb-text:#45556a;--rb-muted:#62738a;--rb-line:#dce4ed;--rb-accent:#245ab0;--rb-accent-hover:#19478e;--rb-night:#102844;--rb-night-text:#eaf1fc;--rb-night-muted:#b9cbe0;
+ --rb-success:#236747;--rb-success-bg:#e8f3ec;--rb-warning:#78561d;--rb-warning-bg:#fff4df;--rb-error:#a12b32;--rb-error-bg:#fcecee;--rb-info:#315b8d;--rb-info-bg:#eaf1fb;
+ --rb-font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--rb-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+ --rb-space-1:4px;--rb-space-2:8px;--rb-space-3:12px;--rb-space-4:16px;--rb-space-5:24px;--rb-space-6:32px;--rb-space-7:48px;--rb-space-8:64px;--rb-space-9:96px;
+ --rb-radius-sm:6px;--rb-radius-md:10px;--rb-radius-lg:16px;--rb-radius-xl:22px;--rb-radius-pill:999px;--rb-container:1248px;--rb-control:46px;--rb-shadow:0 12px 36px #1422370b;--rb-duration:180ms;--rb-ease:cubic-bezier(.2,.7,.2,1);
+ --ink:var(--rb-ink);--muted:var(--rb-muted);--line:var(--rb-line);--accent:var(--rb-accent)
+}
+body.rb-marketing,body.rb-app{background:var(--rb-canvas);color:var(--rb-ink);font-family:var(--rb-font);font-size:15px;line-height:1.6;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+body.rb-marketing p,body.rb-app p{color:var(--rb-text)}
+body.rb-marketing h1,body.rb-marketing h2,body.rb-app h1,body.rb-app h2{font-family:var(--rb-font);font-weight:650;letter-spacing:-.055em;line-height:1.08}
+body.rb-marketing h3,body.rb-app h3{font-weight:650;letter-spacing:-.035em}
+body.rb-marketing a:focus-visible,body.rb-app a:focus-visible,body.rb-marketing button:focus-visible,body.rb-app button:focus-visible,body.rb-marketing select:focus-visible,body.rb-app select:focus-visible,body.rb-marketing textarea:focus-visible,body.rb-app textarea:focus-visible,body.rb-app input:focus-visible{outline:3px solid var(--rb-accent);outline-offset:3px}
+body.rb-marketing .button,body.rb-app .button,body.rb-app button:not(.link){border-radius:var(--rb-radius-md);font:650 14px/1.25 var(--rb-font);min-height:var(--rb-control);padding:12px 18px;transition:background var(--rb-duration) var(--rb-ease),border-color var(--rb-duration) var(--rb-ease),box-shadow var(--rb-duration) var(--rb-ease);box-shadow:none;transform:none}
+body.rb-marketing .button-dark,body.rb-marketing .primary,body.rb-app .button,body.rb-app button:not(.link){background:var(--rb-night);color:#fff;border:1px solid var(--rb-night)}
+body.rb-marketing .button-dark:hover,body.rb-marketing .primary:hover,body.rb-app .button:hover,body.rb-app button:not(.link):hover{background:var(--rb-accent-hover);border-color:var(--rb-accent-hover);filter:none}
+body.rb-marketing .button-plain,body.rb-marketing .outline,body.rb-app .button.secondary{background:var(--rb-surface);color:var(--rb-ink);border:1px solid var(--rb-line)}
+body.rb-marketing .button-plain:hover,body.rb-marketing .outline:hover,body.rb-app .button.secondary:hover{background:var(--rb-subtle);border-color:#aebdd0;color:var(--rb-ink)}
+body.rb-marketing .button.small,body.rb-app .button.small{min-height:40px;padding:9px 13px;font-size:12px}
+body.rb-app button:disabled{opacity:.48;cursor:not-allowed}
+body.rb-marketing input,body.rb-marketing select,body.rb-marketing textarea,body.rb-app input,body.rb-app select,body.rb-app textarea{background:var(--rb-surface);border:1px solid var(--rb-line);border-radius:var(--rb-radius-md);color:var(--rb-ink);font:inherit}
+body.rb-marketing .eyebrow,body.rb-app .eyebrow{font:650 11px/1.5 var(--rb-font);letter-spacing:.11em;text-transform:uppercase;color:var(--rb-muted)}
+body.rb-marketing .brand,body.rb-app .brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:750 24px/1 var(--rb-font);letter-spacing:-.065em;color:var(--rb-ink)}
+.rb-brand-symbol,.rb-marketing .brand-mark{width:34px;height:34px;display:grid;place-items:center;flex:none;background:var(--rb-night);color:#e1edff;border-radius:9px}
+.rb-brand-symbol svg,.rb-marketing .brand-mark svg{display:block;width:25px;height:25px}.rb-brand-dot,.rb-marketing .brand-dot{color:var(--rb-accent)}
+body.rb-app header{max-width:none;width:100%;padding:18px max(5%,calc((100% - var(--rb-container))/2));border-bottom:1px solid var(--rb-line);background:var(--rb-canvas);gap:20px}
+body.rb-app header nav,body.rb-marketing .top nav{color:var(--rb-text);font-size:13px;font-weight:550}
+body.rb-app header nav a:hover,body.rb-marketing .top nav a:hover{color:var(--rb-accent);text-underline-offset:5px}
+body.rb-app main{max-width:calc(var(--rb-container) / .9);min-height:65vh;padding:0 5% 70px}
+body.rb-app .page{max-width:var(--rb-container);padding-top:var(--rb-space-7)}
+body.rb-app h1.page-title{font-size:clamp(36px,4.5vw,58px);margin:12px 0 16px}
+body.rb-app .lead{font-size:17px;max-width:680px;line-height:1.6}
+body.rb-app .card,body.rb-app .passport-item{background:var(--rb-surface);border:1px solid var(--rb-line);border-radius:var(--rb-radius-lg);box-shadow:none;min-width:0;padding:24px}
+body.rb-app .card:hover,body.rb-app .passport-item:hover{border-color:#b9c7d7}
+body.rb-app .strip{background:var(--rb-info-bg);color:var(--rb-info);border-radius:var(--rb-radius-md);border:1px solid #d8e5f6}
+body.rb-app .strip.risk{background:var(--rb-warning-bg);color:var(--rb-warning);border-color:#ecdcb5}
+body.rb-app .pill,body.rb-marketing .mini-tag{font:650 11px/1.35 var(--rb-font);letter-spacing:0;text-transform:none;background:var(--rb-subtle);color:var(--rb-muted);border:1px solid var(--rb-line);border-radius:var(--rb-radius-pill);padding:5px 9px}
+body.rb-app .evidence-not_available{background:var(--rb-subtle);color:var(--rb-muted)}
+body.rb-app .evidence-issuer_reported,body.rb-app .evidence-document_reviewed{background:var(--rb-info-bg);color:var(--rb-info)}
+body.rb-app .evidence-reconciled,body.rb-app .evidence-audited{background:var(--rb-success-bg);color:var(--rb-success)}
+body.rb-app .metric,body.rb-app .passport-count strong,body.rb-app .deal-facts strong,body.rb-marketing .passport-facts strong{font-family:var(--rb-font);font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.045em}
+body.rb-app footer{background:var(--rb-night);color:#fff;padding:var(--rb-space-7) 5%;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+body.rb-app footer p,body.rb-app footer small{color:var(--rb-night-muted)}
+body.rb-app footer>div:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 20px}
+.rb-table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;table-layout:auto}
+.rb-table th{font-weight:550;font-size:12px;color:var(--rb-muted);padding:12px 16px;background:var(--rb-subtle);white-space:nowrap}
+.rb-table td{padding:16px;border-bottom:1px solid var(--rb-line);vertical-align:middle;color:var(--rb-text);overflow-wrap:anywhere}
+.rb-table td:first-child{color:var(--rb-ink);font-weight:650}.rb-table tr:last-child td{border-bottom:0}
+.rb-table-wrap{border:1px solid var(--rb-line);border-radius:var(--rb-radius-lg);overflow:auto;background:var(--rb-surface)}
+.rb-table a{color:var(--rb-accent);font-weight:650;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.rb-portal{padding:var(--rb-space-8) 0 var(--rb-space-7)}
+.rb-portal-heading{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:end;margin-bottom:32px}
+.rb-portal-heading h1{font-size:clamp(39px,5vw,68px);margin:12px 0 0}
+.rb-portal-heading p{font-size:17px;margin:0}
+.rb-portal-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.rb-portal-feature{background:var(--rb-night);color:#fff;border-radius:var(--rb-radius-xl);padding:32px;display:grid;gap:20px;align-content:start;min-height:260px}
+.rb-portal-feature .eyebrow{color:var(--rb-night-muted)!important}.rb-portal-feature p{color:var(--rb-night-muted)!important;margin:0}
+.rb-portal-feature h2{font-size:clamp(26px,3vw,40px);margin:0}
+.rb-portal-feature .button{justify-self:start;background:#fff!important;border-color:#fff!important;color:var(--rb-night)!important}
+.rb-portal-demo{padding:24px;border:1px solid var(--rb-line);background:var(--rb-surface);border-radius:var(--rb-radius-xl);min-width:0}
+.rb-portal-demo h2{font-size:24px;margin:14px 0}
+.rb-portal-demo .deal-facts{margin:16px 0 20px}.rb-portal-demo .deal-facts div{min-width:0}
+.rb-portal-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.rb-portal-link{display:flex;flex-direction:column;gap:8px;border:1px solid var(--rb-line);background:var(--rb-surface);border-radius:var(--rb-radius-lg);padding:22px;color:var(--rb-ink)}
+.rb-portal-link:hover{border-color:#aabed7}.rb-portal-link strong{font-size:17px}.rb-portal-link small{color:var(--rb-muted);font-size:13px}.rb-portal-link span{color:var(--rb-accent);font-size:13px;margin-top:6px;font-weight:650}
+.rb-catalog-empty{padding:32px;border:1px solid var(--rb-line);border-radius:var(--rb-radius-lg);background:var(--rb-surface);text-align:left}
+.rb-catalog-empty h3{font-size:22px;margin:0 0 8px}
+.rb-demo-section{margin-top:32px}
+.rb-demo-section h2{font-size:27px}
+@media(max-width:950px){body.rb-app header{flex-wrap:wrap;gap:10px;padding:12px 5%}body.rb-app header nav{order:3;width:100%;overflow-x:auto;gap:18px;padding:5px 0;white-space:nowrap}.rb-portal{padding:40px 0 30px}.rb-portal-heading{grid-template-columns:1fr;gap:12px}.rb-portal-grid{grid-template-columns:1fr}.rb-portal-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){body.rb-marketing .brand,body.rb-app .brand{font-size:21px}.rb-brand-symbol,.rb-marketing .brand-mark{width:29px;height:29px}.rb-brand-symbol svg,.rb-marketing .brand-mark svg{width:22px;height:22px}body.rb-marketing .button.small,body.rb-app .button.small{font-size:11px;padding:8px 10px;min-height:38px}body.rb-app .page{padding-top:30px}body.rb-app .card,body.rb-app .passport-item{padding:18px}body.rb-app footer{grid-template-columns:1fr;gap:22px}.rb-portal-heading h1{font-size:40px}.rb-portal-feature,.rb-portal-demo{padding:22px}.rb-portal-links{grid-template-columns:1fr}.rb-catalog-empty{padding:22px}.rb-table td,.rb-table th{padding:12px}.rb-table{min-width:560px}}
+@media(prefers-reduced-motion:reduce){body.rb-marketing *,body.rb-app *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

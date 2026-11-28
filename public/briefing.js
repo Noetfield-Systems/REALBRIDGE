@@ -22,14 +22,12 @@ sendFeedback.addEventListener("click",async()=>{
  }catch{status.textContent="Feedback not received. Copy your prepared response and reply to your original invitation.";sendFeedback.disabled=false;}
 });
 form.addEventListener("input",()=>{sendFeedback.disabled=false;response.hidden=true;});
-/* Progressive, bounded cinematic motion. No third-party JS or video requests. */
-const stage=document.querySelector("#cinema-stage"),motionToggle=document.querySelector("#motion-toggle"),reduced=matchMedia("(prefers-reduced-motion: reduce)"),fine=matchMedia("(pointer: fine)");
-if(stage&&motionToggle){let paused=reduced.matches,raf=0,coords=[0,0],visible=true,scrollObserver;
- const paint=()=>{raf=0;stage.style.setProperty("--pointer-x",coords[0]+"px");stage.style.setProperty("--pointer-y",coords[1]+"px");};
- const reset=()=>{coords=[0,0];if(raf)cancelAnimationFrame(raf);paint();};
- const apply=()=>{stage.classList.toggle("motion-paused",paused||reduced.matches);motionToggle.setAttribute("aria-pressed",String(paused||reduced.matches));motionToggle.textContent=paused?"Resume motion":"Pause motion";if(paused||reduced.matches){reset();document.querySelectorAll(".motion-enter").forEach(el=>el.classList.remove("motion-enter"));}};
- motionToggle.addEventListener("click",()=>{paused=!paused;apply();});reduced.addEventListener?.("change",apply);apply();
- stage.addEventListener("pointermove",e=>{if(paused||reduced.matches||!fine.matches||!visible)return;const r=stage.getBoundingClientRect();coords=[Math.max(-8,Math.min(8,(e.clientX-r.left-r.width/2)/r.width*16)),Math.max(-6,Math.min(6,(e.clientY-r.top-r.height/2)/r.height*12))];if(!raf)raf=requestAnimationFrame(paint);},{passive:true});
- stage.addEventListener("pointerleave",reset);
- if("IntersectionObserver" in window){const sceneObserver=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(!visible)reset();},{threshold:0});sceneObserver.observe(stage);scrollObserver=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){if(!paused&&!reduced.matches)e.target.classList.add("motion-enter");scrollObserver.unobserve(e.target);}}},{threshold:.12});document.querySelectorAll(".journey,.product-snapshot,.audience-grid,.progress-grid").forEach(el=>scrollObserver.observe(el));}
-}
+
+/* Maintain the existing Cloudflare feedback route; the Vercel inquiry adapter is separate from the investment runtime. */
+for(const img of document.querySelectorAll(".photo-frame img")){const fallback=()=>{img.hidden=true;img.closest(".photo-frame").classList.add("photo-unavailable");};img.addEventListener("error",fallback,{once:true});if(img.complete&&img.naturalWidth===0)fallback();}
+const inquiry=document.querySelector("#inquiry-form"),inquiryStatus=document.querySelector("#inquiry-status"),inquiryButton=document.querySelector("#inquiry-submit");
+for(const a of document.querySelectorAll("[data-inquiry]"))a.addEventListener("click",()=>{document.querySelector("#inquiry-audience").value=a.dataset.inquiry;});
+if(allowed.has(cohort))document.querySelector("#inquiry-audience").value=cohort;
+let inquiryReady=false;inquiryButton.disabled=true;inquiryStatus.textContent="Checking inquiry availability…";
+fetch("/api/p0-inquiry",{headers:{accept:"application/json"},cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{inquiryReady=x?.ready===true;inquiryButton.disabled=!inquiryReady;inquiryStatus.textContent=inquiryReady?"Your details will be used to respond to this inquiry.":"Online inquiries are not available here. Please reply to your original invitation.";}).catch(()=>{inquiryStatus.textContent="Online inquiries are not available here. Please reply to your original invitation.";});
+inquiry.addEventListener("submit",async e=>{e.preventDefault();if(!inquiryReady||!inquiry.reportValidity())return;const payload=Object.fromEntries(new FormData(inquiry));payload.consent=payload.consent==="on";payload.source=allowed.has(cohort)?cohort:"direct";inquiryButton.disabled=true;inquiryStatus.textContent="Sending your request…";try{const r=await fetch("/api/p0-inquiry",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const x=await r.json();if(r.status!==201||x.status!=="received"||typeof x.id!=="string")throw Error(x.error||"Not received");inquiry.reset();inquiryStatus.textContent="Your request has been received. Reference: "+x.id+". Thank you."; }catch(e){inquiryStatus.textContent="Your request was not confirmed. Please retry or reply to your invitation."; }finally{inquiryButton.disabled=false;}});
