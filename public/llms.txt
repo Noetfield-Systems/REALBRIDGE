@@ -10,3 +10,6 @@
 - [Public previews](https://realbridge-showcase.vercel.app/api/offers): empty when no previews exist; never interpret sample as a live offering.
 
 Human enquiries are available through the briefing page subject to actual intake readiness. MCP endpoint: https://realbridge-showcase.vercel.app/api/mcp (Streamable HTTP, public reads; authorized inquiry tool available only to configured principals). No live checkout or settlement.
+
+- [A2A Agent Card](https://realbridge-showcase.vercel.app/.well-known/agent-card.json): synchronous agent-to-agent discovery and authorized introductions.
+- [Agent HTTP OpenAPI](https://realbridge-showcase.vercel.app/agent-openapi.json): typed operations and scoped receipts.
