@@ -13,7 +13,7 @@ function database(){
  return {raw:db,prepare:wrap,async batch(stmts){db.exec("BEGIN");try{const out=[];for(const s of stmts)out.push(await s.run());db.exec("COMMIT");return out;}catch(e){db.exec("ROLLBACK");throw e;}}};
 }
 async function call(env,token,operation,args={},transport="http"){
- const body=transport==="mcp"?{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:operation,arguments:args}}:transport==="a2a"?{jsonrpc:"2.0",id:1,method:"message/send",params:{message:{kind:"message",role:"user",messageId:"issuer-test",parts:[{kind:"data",data:{operation,arguments:args}}}]}}:{operation,arguments:args};
+ const body=transport==="mcp"?{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:operation,arguments:args}}:transport==="a2a"?{jsonrpc:"2.0",id:1,method:"message/send",params:{message:{kind:"message",role:"user",messageId:"issuer-test",parts:[{kind:"data",data:{operation,arguments:args}}]}}}:{operation,arguments:args};
  const response=await worker.fetch(new Request("https://rb.test/api/"+(transport==="http"?"agent":transport),{method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream",authorization:"Bearer "+token},body:JSON.stringify(body)}),env);
  const x=await response.json();return transport==="mcp"?x.result?.structuredContent||x.error:transport==="a2a"?x.result?.parts?.[0]?.data||x.error:x;
 }
