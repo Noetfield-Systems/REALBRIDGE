@@ -1,0 +1,25 @@
+name: Deploy Base Sepolia sandbox
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: forge test
+      - name: Broadcast sandbox contracts
+        env:
+          BASE_SEPOLIA_RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL }}
+          TESTNET_DEPLOYER_KEY: ${{ secrets.TESTNET_DEPLOYER_KEY }}
+        run: |
+          test -n "$BASE_SEPOLIA_RPC_URL" && test -n "$TESTNET_DEPLOYER_KEY"
+          forge script contracts-script/DeploySandbox.s.sol:DeploySandbox --rpc-url "$BASE_SEPOLIA_RPC_URL" --broadcast
+          jq -r '.transactions[] | select(.contractName=="SandboxBusinessMarket") | .contractAddress' broadcast/DeploySandbox.s.sol/84532/run-latest.json
