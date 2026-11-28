@@ -15,3 +15,7 @@ Human enquiries are available through the briefing page subject to actual intake
 - [Agent HTTP OpenAPI](https://realbridge-showcase.vercel.app/agent-openapi.json): typed operations and scoped receipts.
 
 - [Professional inquiry status](https://realbridge-showcase.vercel.app/api/p0-inquiry): separate Vercel intake readiness; not an investment service.
+
+- [Genesis program](https://realbridge-showcase.vercel.app/genesis-program.json): community roles, nontransferable XP and missions.
+- [Genesis API](https://realbridge-showcase.vercel.app/genesis-openapi.json): separate community and capital room operations; deployment and storage readiness must be checked.
+- [Venture brief](https://realbridge-showcase.vercel.app/venture.html): proposed venture thesis, not an investment offering.

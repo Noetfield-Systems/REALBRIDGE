@@ -1,12 +1,12 @@
 import {neon} from "@neondatabase/serverless";
 import {randomUUID} from "node:crypto";
 import {authenticateOperator,validateTransition,isReplay,statuses,uuid,commercialSummary} from "../src/commercial-inquiry.js";
-export default async function handler(req,res){
+export async function commercialInquiries(req,res,runtime){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  const send=(status,body)=>res.status(status).json(body);
- const p=authenticateOperator(req.headers.authorization,process.env.REALBRIDGE_AGENT_PRINCIPALS_JSON);
+ const p=authenticateOperator(req.headers.authorization,runtime.REALBRIDGE_AGENT_PRINCIPALS_JSON);
  if(!p)return send(401,{error:"Scoped operator authorization required"});
- const db=process.env.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Inquiry storage unavailable"});
+ const db=runtime.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Inquiry storage unavailable"});
  const sql=neon(db);
  try{
  if(req.method==="GET"){
@@ -51,3 +51,5 @@ export default async function handler(req,res){
  return send(409,{error:"Inquiry missing or state/version changed; reload"});
  }catch{return send(503,{error:"Commercial operation unavailable or unconfirmed; retry with the same request_id"});}
 }
+
+export default function handler(req,res){return commercialInquiries(req,res,process.env);}

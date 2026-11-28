@@ -2,11 +2,11 @@ import {neon} from "@neondatabase/serverless";
 import {createHash} from "node:crypto";
 import {authenticateOperator} from "../src/commercial-inquiry.js";
 import {audienceFor,conversionInput} from "../src/genesis-conversion.js";
-export default async function handler(req,res){
+export async function genesisConversion(req,res,runtime){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");const send=(s,x)=>res.status(s).json(x);
- const op=authenticateOperator(req.headers.authorization,process.env.REALBRIDGE_AGENT_PRINCIPALS_JSON);
+ const op=authenticateOperator(req.headers.authorization,runtime.REALBRIDGE_AGENT_PRINCIPALS_JSON);
  if(!op||!op.scopes.includes("community:review"))return send(401,{error:"Scoped operator required"});
- const db=process.env.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Storage unavailable"});const sql=neon(db);
+ const db=runtime.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Storage unavailable"});const sql=neon(db);
  try{
  if(req.method==="GET"){const items=await sql`SELECT m.id,m.role,m.name,m.region,m.detail,m.created_at,l.inquiry_id FROM rb_community_members m LEFT JOIN rb_community_inquiry_links l ON l.member_id=m.id WHERE m.verified AND m.commercial_opt_in AND m.role<>'member' ORDER BY m.created_at DESC LIMIT 100`;return send(200,{items});}
  if(req.method!=="POST")return send(405,{error:"Method not allowed"});
@@ -28,3 +28,5 @@ export default async function handler(req,res){
  const again=await sql`SELECT inquiry_id FROM rb_community_inquiry_links WHERE member_id=${x.member_id}::uuid`;return again.length?send(200,{inquiry_id:again[0].inquiry_id,replayed:true}):send(409,{error:"Application changed; reload"});
  }catch{return send(503,{error:"Conversion unavailable or unconfirmed"});}
 }
+
+export default function handler(req,res){return genesisConversion(req,res,process.env);}

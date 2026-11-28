@@ -4,11 +4,11 @@ import {joinInput,questInput,catalog,publicMember,roles} from "../src/community.
 import {authenticateOperator,uuid} from "../src/commercial-inquiry.js";
 import {missions,campaignId,aliasInput,missionInput,decisionInput,utcDay,streak} from "../src/genesis-operations.js";
 const hash=x=>createHash("sha256").update(x).digest("hex");
-export default async function handler(req,res){
+export async function community(req,res,runtime){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  const send=(s,x)=>res.status(s).json(x), action=req.query?.action||"catalog";
  if(req.method==="GET"&&action==="catalog")return send(200,{roles,quests:catalog(),missions,daily_points:5,weekly_streak_bonus:10,token_entitlement:false});
- const db=process.env.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Community storage unavailable"});
+ const db=runtime.REALBRIDGE_INTAKE_DATABASE_URL;if(!db)return send(503,{error:"Community storage unavailable"});
  const sql=neon(db);const token=String(req.headers.authorization||"").match(/^Bearer ([a-f0-9]{64})$/)?.[1];
  const member=async()=>token?(await sql`SELECT m.id,m.role,m.referral_code,m.verified,m.public_alias,m.email_verified_at,COALESCE((SELECT sum(points) FROM rb_community_events WHERE member_id=m.id),0) AS points FROM rb_community_members m WHERE token_hash=${hash(token)}`)[0]:null;
  try{
@@ -16,7 +16,7 @@ export default async function handler(req,res){
  if(req.method==="GET"&&action==="me"){const m=await member();if(!m)return send(401,{error:"Session required"});const events=await sql`SELECT event_key,points,created_at FROM rb_community_events WHERE member_id=${m.id} ORDER BY created_at DESC LIMIT 100`;const days=await sql`SELECT substring(event_key from 7) AS day FROM rb_community_events WHERE member_id=${m.id} AND event_key LIKE 'daily:%' ORDER BY event_key DESC LIMIT 366`;const submissions=await sql`SELECT id,mission,state,review_note,created_at FROM rb_community_submissions WHERE member_id=${m.id} ORDER BY created_at DESC`;return send(200,{member:{...publicMember(m),alias:m.public_alias,email_verified:Boolean(m.email_verified_at)},events,submissions,streak:streak(days.map(d=>d.day)),claimed_today:days.some(d=>d.day===utcDay())});}
  if(req.method==="GET"&&action==="leaderboard"){const items=await sql`SELECT m.public_alias AS alias,COALESCE(sum(e.points),0)::integer AS points FROM rb_community_members m LEFT JOIN rb_community_events e ON e.member_id=m.id WHERE m.verified AND m.public_alias IS NOT NULL GROUP BY m.id,m.public_alias ORDER BY points DESC,m.public_alias LIMIT 25`;return send(200,{items});}
  if(["review","queue","submissions","decision","metrics"].includes(action)){
- const op=authenticateOperator(req.headers.authorization,process.env.REALBRIDGE_AGENT_PRINCIPALS_JSON);if(!op||!op.scopes?.includes("community:review"))return send(401,{error:"Community reviewer required"});
+ const op=authenticateOperator(req.headers.authorization,runtime.REALBRIDGE_AGENT_PRINCIPALS_JSON);if(!op||!op.scopes?.includes("community:review"))return send(401,{error:"Community reviewer required"});
  if(req.method==="GET"&&action==="metrics"){const totals=await sql`SELECT count(*)::integer AS members,count(*) FILTER(WHERE verified)::integer AS verified,count(*) FILTER(WHERE referred_by IS NOT NULL)::integer AS referred FROM rb_community_members`;const roles=await sql`SELECT role,count(*)::integer AS members FROM rb_community_members GROUP BY role ORDER BY role`;const campaigns=await sql`SELECT campaign,count(*)::integer AS members,count(*) FILTER(WHERE verified)::integer AS verified FROM rb_community_members GROUP BY campaign ORDER BY members DESC LIMIT 100`;const active=await sql`SELECT count(DISTINCT member_id)::integer AS active_7d FROM rb_community_events WHERE created_at>=now()-interval '7 days' AND event_key<>'genesis'`;const submissions=await sql`SELECT state,count(*)::integer AS total FROM rb_community_submissions GROUP BY state`;return send(200,{...totals[0],...active[0],roles,campaigns,submissions,as_of:new Date().toISOString()});}
  if(req.method==="GET"&&action==="submissions"){const items=await sql`SELECT s.id,s.member_id,s.mission,s.evidence,s.state,s.created_at,m.role FROM rb_community_submissions s JOIN rb_community_members m ON m.id=s.member_id WHERE s.state='pending' ORDER BY s.created_at LIMIT 100`;return send(200,{items});}
  if(req.method==="POST"&&action==="decision"){let x,d;try{x=typeof req.body==="string"?JSON.parse(req.body):req.body;d=decisionInput(x);if(!uuid.test(x.id))throw Error();}catch{return send(400,{error:"Invalid decision"});}const s=(await sql`SELECT mission FROM rb_community_submissions WHERE id=${x.id}::uuid`)[0];const mission=missions.find(m=>m.id===s?.mission);if(!mission)return send(404,{error:"Mission not found"});const rows=await sql`WITH changed AS (UPDATE rb_community_submissions SET state=${d.state},reviewer=${op.id},review_note=${d.note},reviewed_at=now() WHERE id=${x.id}::uuid AND state='pending' RETURNING member_id,mission,state), award AS (INSERT INTO rb_community_events(member_id,event_key,points) SELECT member_id,'mission:'||mission,${mission.points} FROM changed WHERE state='accepted' ON CONFLICT DO NOTHING RETURNING member_id) SELECT state FROM changed`;return rows.length?send(200,{state:rows[0].state}):send(409,{error:"Already reviewed"});}
@@ -47,3 +47,5 @@ export default async function handler(req,res){
  return send(404,{error:"Unknown action"});
  }catch{return send(503,{error:"Community operation unavailable or unconfirmed"});}
 }
+
+export default function handler(req,res){return community(req,res,process.env);}
