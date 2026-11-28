@@ -1,4 +1,5 @@
 import {sandbox,platform} from "./platform.js";
+import {passport} from "./passport.js";
 import {dealRoom} from "./deal-room.js";
 import {previewQuote} from "./core.js";
 import {evidenceCoverage,matchPreviews} from "./evidence-matching.js";
@@ -25,13 +26,14 @@ export function workerAdapter(worker,env,origin){
   async issuer(p,name,args){
    if(!permits(p,"issuer:manage")||typeof p.issuer_id!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(p.issuer_id))return {error:"Issuer delegation required"};
    const {offer_id,request_id,...input}=args;
-   const routes={list_issuer_offers:["GET","/api/issuer/offers"],create_issuer_offer_draft:["POST","/api/issuer/offers",input],submit_issuer_offer_review:["POST","/api/issuer/offers/"+offer_id+"/submit",input],list_issuer_reports:["GET","/api/issuer/reports"],submit_issuer_monthly_report:["POST","/api/issuer/offers/"+offer_id+"/report",input]};
+   const routes={list_issuer_offers:["GET","/api/issuer/offers"],create_issuer_offer_draft:["POST","/api/issuer/offers",input],submit_issuer_offer_review:["POST","/api/issuer/offers/"+offer_id+"/submit",input],list_issuer_passport_revisions:["GET","/api/issuer/offers/"+offer_id+"/passport"],save_issuer_passport_draft:["POST","/api/issuer/offers/"+offer_id+"/passport",input],list_issuer_reports:["GET","/api/issuer/reports"],submit_issuer_monthly_report:["POST","/api/issuer/offers/"+offer_id+"/report",input]};
    const route=routes[name];if(!route)return {error:"Unknown issuer operation"};
    const [method,path,body]=route;
    let recordId;
-   if(request_id){const d=await hex("realbridge:issuer:offer:"+p.issuer_id+":"+p.id+":"+request_id);recordId=d.slice(0,8)+"-"+d.slice(8,12)+"-4"+d.slice(13,16)+"-a"+d.slice(17,20)+"-"+d.slice(20,32);}
+   if(request_id){const d=await hex("realbridge:issuer:"+name+":"+String(offer_id||"")+":"+p.issuer_id+":"+p.id+":"+request_id);recordId=d.slice(0,8)+"-"+d.slice(8,12)+"-4"+d.slice(13,16)+"-a"+d.slice(17,20)+"-"+d.slice(20,32);}
    const req=new Request(new URL(path,origin),{method,...(body?{body:JSON.stringify(body),headers:{"content-type":"application/json"}}:{})});
-   const result=await platform(req,env,path,method,{issuerId:p.issuer_id,recordId});
+   const handler=path.endsWith("/passport")?passport:platform;
+   const result=await handler(req,env,path,method,{issuerId:p.issuer_id,recordId});
    return result?await result.json():{error:"Issuer operation unavailable"};
   },
   async deals(p,name,args){
