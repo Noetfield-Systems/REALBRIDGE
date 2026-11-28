@@ -9,3 +9,5 @@ GET /api/commercial-inquiries?status=new&limit=50&offset=0 lists consented inqui
 Stages: new -> contacted -> qualified -> meeting/proposal -> contracted. Meeting and proposal permit return to earlier discussion as defined in code; closed_lost is terminal. Record a contracted state only when actual signed commercial agreement exists. This is a workflow annotation, not a verified signature, payment, investment order or revenue ledger. Do not fabricate interactions. No automated outreach or payment execution is included.
 
 Run node --test tests/commercial-inquiry.test.mjs, full CI and authorized production readback after deploy. For live use, provision the operator scope securely and verify access and a consented real inquiry.
+
+GET /api/commercial-inquiries?view=summary (same operator scope) returns real grouped pipeline counts, active unassigned and overdue counts, unknown legacy statuses and as_of. No customer PII or financial claim in this aggregate. The actual migration and operator credential are required before using it in production.
