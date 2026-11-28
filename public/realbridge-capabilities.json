@@ -1,0 +1,60 @@
+{
+  "schema": "realbridge.capabilities.v1",
+  "product": "REALBRIDGE",
+  "mode": "preview",
+  "live_investing": false,
+  "real_payment": false,
+  "legal_allocation": false,
+  "description": "Investor-first marketplace preview for business-specific economic rights; no live offers or financial actions.",
+  "runtime_health": {
+    "method": "GET",
+    "path": "/api/health",
+    "description": "Check actual host mode and service readiness."
+  },
+  "public_read": [
+    {
+      "method": "GET",
+      "path": "/api/offers",
+      "description": "Published preview catalog, not live securities."
+    },
+    {
+      "method": "GET",
+      "path": "/api/testnet/config",
+      "description": "Testnet configuration, not real investing."
+    },
+    {
+      "method": "GET",
+      "path": "/api/p0-inquiry",
+      "description": "Showcase professional inquiry readiness, not investment availability."
+    }
+  ],
+  "human_routes": [
+    "/#/explore",
+    "/#/business/capital-plan",
+    "/#/business/apply",
+    "/#/investor",
+    "/#/partner",
+    "/#/docs"
+  ],
+  "conditional_actions": [
+    {
+      "method": "POST",
+      "path": "/api/feedback",
+      "availability": "Worker health feedback_ready=true; same-origin browser only",
+      "scope": "Structured anonymous fixed-choice feedback"
+    },
+    {
+      "method": "POST",
+      "path": "/api/intake",
+      "availability": "Operational Worker with actual intake readiness; same-origin browser only",
+      "scope": "Consented enquiry; not investment commitment"
+    },
+    {
+      "method": "POST",
+      "path": "/api/p0-inquiry",
+      "availability": "Showcase inquiry readiness true; same-origin browser consented inquiry",
+      "scope": "Professional enquiry, not a financial transaction"
+    }
+  ],
+  "agent_auth": "Public MCP reads; separately provisioned scoped Vercel inquiry principals only where configured. No delegated financial execution. See UHAIL manifest and MCP tool discovery."
+}
