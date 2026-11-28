@@ -115,6 +115,16 @@
       "scopes": [],
       "interface": "https://realbridge-showcase.vercel.app/api/mcp",
       "idempotency": false
+    },
+    {
+      "id": "inquiry.status",
+      "description": "Read professional enquiry service readiness; no contact data",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://realbridge-showcase.vercel.app/openapi.json",
+      "operation": "getInquiryStatus",
+      "idempotency": false
     }
   ]
 }

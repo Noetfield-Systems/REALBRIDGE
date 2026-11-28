@@ -1,1 +1,8 @@
-{"service":"realbridge","mode":"showcase","live_investing":false,"intake_ready":false,"notice":"Static product demonstration; no server database or personal data collection."}
+{
+  "service": "realbridge",
+  "mode": "showcase",
+  "live_investing": false,
+  "intake_ready": false,
+  "notice": "Static marketplace preview; no live offers or payments. Professional enquiries use the separate /api/p0-inquiry service; check its readiness.",
+  "professional_inquiry_status": "/api/p0-inquiry"
+}

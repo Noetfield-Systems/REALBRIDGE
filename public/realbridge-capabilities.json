@@ -34,7 +34,10 @@
     "/#/business/apply",
     "/#/investor",
     "/#/partner",
-    "/#/docs"
+    "/#/docs",
+    "/dubai.html",
+    "/gcc.html",
+    "/briefing.html#enquiry"
   ],
   "conditional_actions": [
     {
@@ -54,7 +57,23 @@
       "path": "/api/p0-inquiry",
       "availability": "Showcase inquiry readiness true; same-origin browser consented inquiry",
       "scope": "Professional enquiry, not a financial transaction"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp",
+      "operation": "submit_professional_inquiry",
+      "availability": "Authorized principal with inquiry:write and ready backend; durable request_id",
+      "scope": "Consented professional enquiry for represented principal"
     }
   ],
-  "agent_auth": "Public MCP reads; separately provisioned scoped Vercel inquiry principals only where configured. No delegated financial execution. See UHAIL manifest and MCP tool discovery."
+  "agent_auth": "Public reads; separately provisioned scoped Vercel inquiry principals where configured. Cloudflare sandbox task lifecycle is conditional on runtime and sandbox:write. No financial execution. Discover available tools at runtime; live Action/Commerce not verified.",
+  "discovery": {
+    "uhail": "/.well-known/uhail.json",
+    "openapi": "/openapi.json",
+    "mcp": "/api/mcp",
+    "llms": "/llms.txt",
+    "a2a_card": "/.well-known/agent-card.json",
+    "agent_openapi": "/agent-openapi.json",
+    "agent_http": "/api/agent"
+  }
 }

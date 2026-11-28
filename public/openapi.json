@@ -3,7 +3,7 @@
   "info": {
     "title": "REALBRIDGE public discovery",
     "version": "1.0.0",
-    "description": "Read-only preview API. No authentication required for these operations. No live securities, orders, settlement or agent mutations are available on the static showcase. Catalog returns at most 100 public previews, without pagination. Limits are subject to hosting provider policy."
+    "description": "Public read-only discovery API. Scoped MCP enquiry submission is conditional on authenticated principals and live service readiness; no live securities, orders or settlement. Catalog returns at most 100 public previews."
   },
   "servers": [
     {
@@ -175,6 +175,44 @@
           },
           "503": {
             "description": "Temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/p0-inquiry": {
+      "get": {
+        "operationId": "getInquiryStatus",
+        "summary": "Check professional enquiry service readiness (Vercel)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Inquiry service can access its dedicated table",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ready",
+                    "mode",
+                    "real_investing"
+                  ],
+                  "properties": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "mode": {
+                      "const": "market-inquiry"
+                    },
+                    "real_investing": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Inquiry service unavailable"
           }
         }
       }

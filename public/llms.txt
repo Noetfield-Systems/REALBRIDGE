@@ -13,3 +13,5 @@ Human enquiries are available through the briefing page subject to actual intake
 
 - [A2A Agent Card](https://realbridge-showcase.vercel.app/.well-known/agent-card.json): synchronous agent-to-agent discovery and authorized introductions.
 - [Agent HTTP OpenAPI](https://realbridge-showcase.vercel.app/agent-openapi.json): typed operations and scoped receipts.
+
+- [Professional inquiry status](https://realbridge-showcase.vercel.app/api/p0-inquiry): separate Vercel intake readiness; not an investment service.

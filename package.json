@@ -7,7 +7,8 @@
     "test": "node --test",
     "dev": "wrangler dev",
     "db:local": "wrangler d1 migrations apply realbridge --local",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "verify:live": "node scripts/verify-discovery-live.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
