@@ -8,7 +8,7 @@ const now=()=>new Date().toISOString(),id=()=>crypto.randomUUID();
 const admin=(req,env)=>Boolean(env.ADMIN_TOKEN&&req.headers.get("authorization")==="Bearer "+env.ADMIN_TOKEN);
 async function body(req){const raw=await req.text();if(raw.length>10000)throw Error("Invalid payload");const x=JSON.parse(raw);if(!x||typeof x!=="object"||Array.isArray(x))throw Error("Invalid payload");return x;}
 const exact=(x,fields)=>Object.keys(x).every(k=>fields.includes(k));
-export async function dealRoom(req,env,path,method){
+export async function dealRoom(req,env,path,method,delegatedPrincipal=null){
  if(!path.startsWith("/api/deal-rooms")&&!path.startsWith("/api/admin/deal-rooms"))return null;
  const db=env.DB;if(!db)return err("Deal room storage unavailable",503);
  try{
@@ -35,7 +35,7 @@ export async function dealRoom(req,env,path,method){
   return json({status:"active"});
  }
  if(isAdmin)return err("Not found",404);
- const p=await authenticateWorker(req,env);if(!permits(p,"deal:participate"))return err("Unauthorized",401);
+ const p=delegatedPrincipal||await authenticateWorker(req,env);if(!permits(p,"deal:participate"))return err("Unauthorized",401);
  if(path==="/api/deal-rooms"&&method==="GET"){const {results}=await db.prepare("SELECT r.id,r.offer_id,r.created_at,r.closed_at,m.role FROM deal_rooms r JOIN deal_members m ON m.room_id=r.id WHERE m.principal_id=? AND m.revoked_at IS NULL ORDER BY r.created_at DESC LIMIT 100").bind(p.id).all();return json({rooms:results});}
  const m=path.match(/^\/api\/deal-rooms\/([a-f0-9-]{36})\/entries$/);if(!m)return err("Not found",404);
  const room=m[1],member=await db.prepare("SELECT m.role,r.closed_at FROM deal_members m JOIN deal_rooms r ON r.id=m.room_id WHERE m.room_id=? AND m.principal_id=? AND m.revoked_at IS NULL").bind(room,p.id).first();
