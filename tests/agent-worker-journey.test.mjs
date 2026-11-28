@@ -7,7 +7,7 @@ import {sandboxIdentity} from "../src/agent-worker.js";
 const hex=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,"0")).join("");
 function database(){
  const db=new DatabaseSync(":memory:");
- for(const p of ["0001_initial.sql","0002_platform.sql"])db.exec(readFileSync(new URL("../migrations/"+p,import.meta.url),"utf8"));
+ for(const p of ["0001_initial.sql","0002_platform.sql","0006_agent_sandbox_lifecycle.sql"])db.exec(readFileSync(new URL("../migrations/"+p,import.meta.url),"utf8"));
  const wrap=(query,args=[])=>({bind:(...v)=>wrap(query,v),first:async()=>db.prepare(query).get(...args)||null,all:async()=>({results:db.prepare(query).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(query).run(...args).changes)}})});
  return {prepare:wrap,close:()=>db.close(),raw:db};
 }
@@ -40,7 +40,12 @@ test("real SQLite sandbox lifecycle across HTTP, MCP and A2A",async()=>{
  assert.equal((await call(env,"get_sandbox_quote",id,A)).receipt,paid.receipt);
  assert.equal((await call(env,"get_sandbox_portfolio",{},A)).positions.length,1);
  assert.equal((await call(env,"get_sandbox_portfolio",{},B)).positions.length,0);
- assert.equal((await call(env,"create_sandbox_quote",args,B)).state,"quoted");
+ const other=await call(env,"create_sandbox_quote",args,B);assert.equal(other.state,"quoted");
+ assert.ok((await call(env,"cancel_sandbox_quote",{quote_id:other.id},A)).error);
+ assert.equal((await call(env,"cancel_sandbox_quote",{quote_id:other.id},B)).state,"cancelled");
+ assert.equal((await call(env,"cancel_sandbox_quote",{quote_id:other.id},B)).state,"cancelled");
+ assert.ok((await call(env,"acknowledge_sandbox_quote",{quote_id:other.id,acknowledged:true},B)).error);
+ assert.ok((await call(env,"cancel_sandbox_quote",id,A)).error);
  assert.notEqual((await sandboxIdentity({id:"agent-a"},args.request_id)).quoteId,(await sandboxIdentity({id:"agent-b"},args.request_id)).quoteId);
  }finally{db.close();}
 });
