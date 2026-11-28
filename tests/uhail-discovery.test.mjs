@@ -8,8 +8,9 @@ test('UHAIL manifest validates with pinned governance validator',()=>assert.deep
 test('advertised operations map to actual Vercel rewrites and JSON fixtures',()=>{
  const manifest=parse('.well-known/uhail.json'),api=parse('openapi.json'),config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
  const operations=Object.entries(api.paths);
- assert.equal(manifest.capabilities.length,operations.length);
- for(const c of manifest.capabilities){
+ const openapiCaps=manifest.capabilities.filter(c=>c.interface.endsWith('/openapi.json'));
+ assert.equal(openapiCaps.length,operations.length);
+ for(const c of openapiCaps){
   const match=operations.find(([,v])=>v.get?.operationId===c.operation);
   assert.ok(match);assert.equal(c.effect,'read');
   const rewrite=config.rewrites.find(r=>r.source===match[0]);assert.ok(rewrite);
@@ -18,6 +19,7 @@ test('advertised operations map to actual Vercel rewrites and JSON fixtures',()=
   for(const k of schema.required??[])assert.ok(Object.hasOwn(data,k));
  }
  assert.equal(parse('preview/health.json').live_investing,false);
+ const mcp=manifest.capabilities.filter(c=>c.interface.endsWith('/api/mcp'));assert.equal(mcp.length,4);
  assert.equal(parse('preview/testnet.json').real_investing,false);
  assert.deepEqual(parse('preview/offers.json').offers,[]);
 });
