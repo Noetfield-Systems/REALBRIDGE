@@ -1,6 +1,13 @@
 name: Deploy Base Sepolia sandbox
 on:
   workflow_dispatch:
+    inputs:
+      instrument:
+        description: Testnet contract to deploy
+        type: choice
+        options: [sandbox, business-lab]
+        default: sandbox
+        required: true
 permissions:
   contents: read
 jobs:
@@ -19,7 +26,13 @@ jobs:
         env:
           BASE_SEPOLIA_RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL }}
           TESTNET_DEPLOYER_KEY: ${{ secrets.TESTNET_DEPLOYER_KEY }}
+          INSTRUMENT: ${{ inputs.instrument }}
         run: |
           test -n "$BASE_SEPOLIA_RPC_URL" && test -n "$TESTNET_DEPLOYER_KEY"
-          forge script contracts-script/DeploySandbox.s.sol:DeploySandbox --rpc-url "$BASE_SEPOLIA_RPC_URL" --broadcast
-          jq -r '.transactions[] | select(.contractName=="SandboxBusinessMarket") | .contractAddress' broadcast/DeploySandbox.s.sol/84532/run-latest.json
+          if [ "$INSTRUMENT" = "business-lab" ]; then
+            forge script contracts-script/DeployInstrumentLab.s.sol:DeployInstrumentLab --rpc-url "$BASE_SEPOLIA_RPC_URL" --broadcast
+            jq -er '.transactions[] | select(.contractName=="BusinessInstrumentLab" and .transactionType=="CREATE") | .contractAddress' broadcast/DeployInstrumentLab.s.sol/84532/run-latest.json
+          else
+            forge script contracts-script/DeploySandbox.s.sol:DeploySandbox --rpc-url "$BASE_SEPOLIA_RPC_URL" --broadcast
+            jq -er '.transactions[] | select(.contractName=="SandboxBusinessMarket" and .transactionType=="CREATE") | .contractAddress' broadcast/DeploySandbox.s.sol/84532/run-latest.json
+          fi
