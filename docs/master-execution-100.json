@@ -1,0 +1,1287 @@
+{
+  "version": "1.0",
+  "baseline": "2ccf68fddfd48bf05da4358f3c9c96d022736eb4",
+  "purpose": "One independent Human + Agent native business investment marketplace. Priority is economic activation, not feature count.",
+  "priority_rule": "Ranks are scheduling preference, not release gates; execute all ready tasks in parallel. Dependencies refer only to the relevant capability or outcome; independent market work proceeds. Legal requirements apply specifically to regulated execution.",
+  "lanes": {
+    "REL": "release/infra",
+    "COM": "commercial operations",
+    "UX": "human product",
+    "MKT": "market and distribution",
+    "LEG": "legal and rights",
+    "ISS": "issuer",
+    "CAP": "capital",
+    "DEAL": "deal room",
+    "TOK": "token engineering",
+    "PAY": "settlement",
+    "OPS": "economic operations",
+    "AGT": "agent integration"
+  },
+  "tasks": [
+    {
+      "id": "RB-001",
+      "rank": 1,
+      "priority": "P0",
+      "lane": "REL",
+      "title": "Production release of integrated main",
+      "depends_on": [],
+      "acceptance": "Exact main SHA served on canonical domain; smoke checks and release receipt",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-002",
+      "rank": 2,
+      "priority": "P0",
+      "lane": "REL",
+      "title": "D1 provisioning and deploy existing Worker",
+      "depends_on": [],
+      "acceptance": "Actual database binding, remote migrations, worker health and receipt readback",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-003",
+      "rank": 3,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Apply tested Neon commercial migration",
+      "depends_on": [],
+      "acceptance": "Existing production table preserved; columns and events schema read back",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-004",
+      "rank": 4,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Provision restricted operator credential",
+      "depends_on": [
+        "RB-003"
+      ],
+      "acceptance": "Authenticated inquiry list succeeds; ordinary inquiry principal denied",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-005",
+      "rank": 5,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Commercial inbox and follow-up summary",
+      "depends_on": [
+        "RB-003",
+        "RB-004"
+      ],
+      "acceptance": "Actual stage counts, overdue and unassigned totals from existing records",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-006",
+      "rank": 6,
+      "priority": "P0",
+      "lane": "REL",
+      "title": "Canonical external protocol verification",
+      "depends_on": [
+        "RB-001",
+        "RB-002"
+      ],
+      "acceptance": "MCP initialize/list/call, A2A card/message and HTTP results captured",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-007",
+      "rank": 7,
+      "priority": "P0",
+      "lane": "UX",
+      "title": "Premium landing and investor portal release QA",
+      "depends_on": [
+        "RB-001"
+      ],
+      "acceptance": "Real mobile and desktop journeys reviewed; no regression",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-008",
+      "rank": 8,
+      "priority": "P0",
+      "lane": "MKT",
+      "title": "Canadian issuer target definition and shortlist",
+      "depends_on": [],
+      "acceptance": "Source-backed ICP and first 25 eligible business leads in private CRM",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-009",
+      "rank": 9,
+      "priority": "P0",
+      "lane": "MKT",
+      "title": "Gulf investor target definition and shortlist",
+      "depends_on": [],
+      "acceptance": "First 25 relevant institutional/professional leads with public business contacts",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-010",
+      "rank": 10,
+      "priority": "P0",
+      "lane": "MKT",
+      "title": "Partner target definition and shortlist",
+      "depends_on": [],
+      "acceptance": "First 10 suitable regulated or specialist partners with role and next action",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-011",
+      "rank": 11,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Issuer intake conversion journey",
+      "depends_on": [
+        "RB-001",
+        "RB-003"
+      ],
+      "acceptance": "Consented real issuer inquiry reaches existing DB with receipt",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-012",
+      "rank": 12,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Investor inquiry conversion journey",
+      "depends_on": [
+        "RB-001",
+        "RB-003"
+      ],
+      "acceptance": "Consented real investor inquiry reaches existing DB with receipt",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-013",
+      "rank": 13,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Partner introduction conversion journey",
+      "depends_on": [
+        "RB-001",
+        "RB-003"
+      ],
+      "acceptance": "Consented partner inquiry with receipt and responsible owner",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-014",
+      "rank": 14,
+      "priority": "P0",
+      "lane": "MKT",
+      "title": "Issuer outreach launch",
+      "depends_on": [
+        "RB-008"
+      ],
+      "acceptance": "First targeted consent-aware outreach sent and delivery evidence retained privately",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-015",
+      "rank": 15,
+      "priority": "P0",
+      "lane": "MKT",
+      "title": "Capital-side outreach launch",
+      "depends_on": [
+        "RB-009"
+      ],
+      "acceptance": "First targeted outreach delivered and replies recorded privately",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-016",
+      "rank": 16,
+      "priority": "P0",
+      "lane": "MKT",
+      "title": "Partner outreach launch",
+      "depends_on": [
+        "RB-010"
+      ],
+      "acceptance": "First professional introduction sent and actual response tracked",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-017",
+      "rank": 17,
+      "priority": "P0",
+      "lane": "LEG",
+      "title": "Jurisdiction and activity boundary review",
+      "depends_on": [],
+      "acceptance": "Qualified counsel/partner identifies permissible service and investment paths",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-018",
+      "rank": 18,
+      "priority": "P0",
+      "lane": "LEG",
+      "title": "First monetizable service scope",
+      "depends_on": [
+        "RB-017"
+      ],
+      "acceptance": "Specific customer deliverable, price hypothesis and legal service boundary documented",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-019",
+      "rank": 19,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Book first discovery conversations",
+      "depends_on": [
+        "RB-014",
+        "RB-015",
+        "RB-016"
+      ],
+      "acceptance": "Confirmed calendar meetings with actual counterparties",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-020",
+      "rank": 20,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "Record qualified commercial opportunities",
+      "depends_on": [
+        "RB-019"
+      ],
+      "acceptance": "Owner, actual evidence, fit, next date and outcome in existing pipeline",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-021",
+      "rank": 21,
+      "priority": "P0",
+      "lane": "UX",
+      "title": "Mobile conversion and form accessibility",
+      "depends_on": [
+        "RB-007"
+      ],
+      "acceptance": "Keyboard, touch, validation, submit success and errors verified",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-022",
+      "rank": 22,
+      "priority": "P0",
+      "lane": "REL",
+      "title": "Production error and service health evidence",
+      "depends_on": [
+        "RB-001"
+      ],
+      "acceptance": "Runtime errors, dependency health and uptime checks from actual deployment",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-023",
+      "rank": 23,
+      "priority": "P0",
+      "lane": "AGT",
+      "title": "External agent authentication provisioning",
+      "depends_on": [
+        "RB-006"
+      ],
+      "acceptance": "One separately scoped external principal with expiry and revocation tested",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-024",
+      "rank": 24,
+      "priority": "P0",
+      "lane": "AGT",
+      "title": "External authorized inquiry proof",
+      "depends_on": [
+        "RB-023",
+        "RB-003"
+      ],
+      "acceptance": "Consented nonfinancial request and same receipt recovered across interfaces",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-025",
+      "rank": 25,
+      "priority": "P0",
+      "lane": "MKT",
+      "title": "First paid customer discovery offer",
+      "depends_on": [
+        "RB-018",
+        "RB-020"
+      ],
+      "acceptance": "Actual customer offered priced permitted service and response recorded",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-026",
+      "rank": 26,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "First signed service agreement",
+      "depends_on": [
+        "RB-025"
+      ],
+      "acceptance": "Real signed agreement with scope, price and payer; private evidence",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-027",
+      "rank": 27,
+      "priority": "P0",
+      "lane": "COM",
+      "title": "First service payment collection",
+      "depends_on": [
+        "RB-026"
+      ],
+      "acceptance": "Authorized invoice/payment receipt reconciled; distinguish gross and platform revenue",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-028",
+      "rank": 28,
+      "priority": "P0",
+      "lane": "ISS",
+      "title": "First issuer business passport",
+      "depends_on": [
+        "RB-011",
+        "RB-020"
+      ],
+      "acceptance": "Issuer-authorized identity, operating profile, funding need and evidence references",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-029",
+      "rank": 29,
+      "priority": "P0",
+      "lane": "ISS",
+      "title": "First issuer financial data intake",
+      "depends_on": [
+        "RB-028"
+      ],
+      "acceptance": "Private financial statements and dates received with access control",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-030",
+      "rank": 30,
+      "priority": "P0",
+      "lane": "CAP",
+      "title": "First investor mandate capture",
+      "depends_on": [
+        "RB-012",
+        "RB-020"
+      ],
+      "acceptance": "Consent-based sector, geography, ticket and risk preferences",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-031",
+      "rank": 31,
+      "priority": "P1",
+      "lane": "UX",
+      "title": "Investor opportunity catalog states",
+      "depends_on": [
+        "RB-007"
+      ],
+      "acceptance": "Preview, empty, loading and unavailable states show truthful information",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-032",
+      "rank": 32,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Issuer workspace production auth",
+      "depends_on": [
+        "RB-002"
+      ],
+      "acceptance": "Scoped access, revoke and tenant isolation on real backend",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-033",
+      "rank": 33,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Issuer document access controls",
+      "depends_on": [
+        "RB-032"
+      ],
+      "acceptance": "Private document access restricted by issuer and authorized reviewer",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-034",
+      "rank": 34,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Evidence taxonomy and provenance",
+      "depends_on": [
+        "RB-028",
+        "RB-033"
+      ],
+      "acceptance": "Evidence source, date, verification level and missing values visible",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-035",
+      "rank": 35,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Business identity and beneficial ownership workflow",
+      "depends_on": [
+        "RB-017",
+        "RB-033"
+      ],
+      "acceptance": "Applicable identity and ownership verification via appropriate provider or partner",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-036",
+      "rank": 36,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Financial normalization",
+      "depends_on": [
+        "RB-029"
+      ],
+      "acceptance": "Currency, reporting periods, statements and adjustments reconcile",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-037",
+      "rank": 37,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Business risk dossier",
+      "depends_on": [
+        "RB-034",
+        "RB-036"
+      ],
+      "acceptance": "Documented operational, financial and legal risks; missing facts explicit",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-038",
+      "rank": 38,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Issuer funding structure comparison",
+      "depends_on": [
+        "RB-036",
+        "RB-017"
+      ],
+      "acceptance": "Nonbinding capital scenarios with assumptions, costs and rights",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-039",
+      "rank": 39,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "Issuer data-room readiness",
+      "depends_on": [
+        "RB-033",
+        "RB-034",
+        "RB-037"
+      ],
+      "acceptance": "Actual evidence checklist and authorized access to private documents",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-040",
+      "rank": 40,
+      "priority": "P1",
+      "lane": "ISS",
+      "title": "First reviewable issuer dossier",
+      "depends_on": [
+        "RB-035",
+        "RB-036",
+        "RB-037",
+        "RB-039"
+      ],
+      "acceptance": "Qualified reviewer can verify business and evidence without fake claims",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-041",
+      "rank": 41,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Investor onboarding and private profile",
+      "depends_on": [
+        "RB-030",
+        "RB-017"
+      ],
+      "acceptance": "Consented mandate, authorized access and edit/revoke workflow",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-042",
+      "rank": 42,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Capital-side eligibility workflow",
+      "depends_on": [
+        "RB-041",
+        "RB-017"
+      ],
+      "acceptance": "Applicable investor checks captured; no unsupported eligibility label",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-043",
+      "rank": 43,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Investor mandate schema",
+      "depends_on": [
+        "RB-041"
+      ],
+      "acceptance": "Structured criteria and explicit missing values",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-044",
+      "rank": 44,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Deterministic matching engine",
+      "depends_on": [
+        "RB-040",
+        "RB-043"
+      ],
+      "acceptance": "Transparent nonbinding filters, reasons and rejected matches",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-045",
+      "rank": 45,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Matching feedback loop",
+      "depends_on": [
+        "RB-044"
+      ],
+      "acceptance": "Actual investor feedback linked to match and criteria version",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-046",
+      "rank": 46,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Investor watchlist persistence",
+      "depends_on": [
+        "RB-041"
+      ],
+      "acceptance": "Authenticated owned watchlist; anonymous saved list remains separate",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-047",
+      "rank": 47,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Research evidence views",
+      "depends_on": [
+        "RB-034",
+        "RB-044"
+      ],
+      "acceptance": "Source-backed comparison, uncertainty and no fabricated yield",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-048",
+      "rank": 48,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Investor private introduction workflow",
+      "depends_on": [
+        "RB-044",
+        "RB-024"
+      ],
+      "acceptance": "Consented introduction with operator receipt and follow-up",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-049",
+      "rank": 49,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "Capital-side partner onboarding",
+      "depends_on": [
+        "RB-016",
+        "RB-017"
+      ],
+      "acceptance": "Partner authority, terms and referral boundaries recorded",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-050",
+      "rank": 50,
+      "priority": "P1",
+      "lane": "CAP",
+      "title": "First qualified issuer-investor match",
+      "depends_on": [
+        "RB-040",
+        "RB-048"
+      ],
+      "acceptance": "Actual mutual interest and documented next commercial action",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-051",
+      "rank": 51,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Deal Room membership and roles",
+      "depends_on": [
+        "RB-040",
+        "RB-050"
+      ],
+      "acceptance": "Issuer/investor access scoped; operator actions auditable",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-052",
+      "rank": 52,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Private opportunity workspace",
+      "depends_on": [
+        "RB-051"
+      ],
+      "acceptance": "Actual participants see authorized documents only",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-053",
+      "rank": 53,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Document versions and access receipts",
+      "depends_on": [
+        "RB-052"
+      ],
+      "acceptance": "Versioned document hashes, access history, revocation",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-054",
+      "rank": 54,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Structured Q&A and diligence requests",
+      "depends_on": [
+        "RB-052"
+      ],
+      "acceptance": "Questions, responses and unresolved requests persisted",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-055",
+      "rank": 55,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Nonbinding proposal lifecycle",
+      "depends_on": [
+        "RB-051",
+        "RB-054"
+      ],
+      "acceptance": "Versioned terms, decline/expire/revise with clear nonbinding status",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-056",
+      "rank": 56,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Negotiation evidence and timeline",
+      "depends_on": [
+        "RB-055"
+      ],
+      "acceptance": "Actual counterparties, changes, decisions and timestamps",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-057",
+      "rank": 57,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Contract workflow integration",
+      "depends_on": [
+        "RB-017",
+        "RB-055"
+      ],
+      "acceptance": "Approved template, signer identities and signature receipts",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-058",
+      "rank": 58,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Contract and evidence reconciliation",
+      "depends_on": [
+        "RB-057"
+      ],
+      "acceptance": "Executed version verified against signed artifact; no self-certification",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-059",
+      "rank": 59,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "Fee quote and service agreement",
+      "depends_on": [
+        "RB-018",
+        "RB-057"
+      ],
+      "acceptance": "Transparent fee, currency, scope and payer; no duplicate invoice",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-060",
+      "rank": 60,
+      "priority": "P1",
+      "lane": "DEAL",
+      "title": "First actual deal-room completion",
+      "depends_on": [
+        "RB-050",
+        "RB-058"
+      ],
+      "acceptance": "Signed agreed outcome or documented decline; no fabricated close",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-061",
+      "rank": 61,
+      "priority": "P2",
+      "lane": "LEG",
+      "title": "Select issuer instrument structure",
+      "depends_on": [
+        "RB-040",
+        "RB-017"
+      ],
+      "acceptance": "Counsel-reviewed actual economic rights and issuer authority",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-062",
+      "rank": 62,
+      "priority": "P2",
+      "lane": "LEG",
+      "title": "Distribution jurisdiction matrix",
+      "depends_on": [
+        "RB-017",
+        "RB-061"
+      ],
+      "acceptance": "Permitted target markets, exemptions and partner roles evidenced",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-063",
+      "rank": 63,
+      "priority": "P2",
+      "lane": "LEG",
+      "title": "Economic rights and obligation model",
+      "depends_on": [
+        "RB-061"
+      ],
+      "acceptance": "Contract-linked rights, priority, restrictions and distributions",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-064",
+      "rank": 64,
+      "priority": "P2",
+      "lane": "LEG",
+      "title": "Offering document version control",
+      "depends_on": [
+        "RB-063",
+        "RB-058"
+      ],
+      "acceptance": "Approved offering document and immutable hash/version",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-065",
+      "rank": 65,
+      "priority": "P2",
+      "lane": "LEG",
+      "title": "Eligibility and transfer restriction policy",
+      "depends_on": [
+        "RB-062",
+        "RB-063"
+      ],
+      "acceptance": "Applicable rules encoded and reviewed against instrument",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-066",
+      "rank": 66,
+      "priority": "P2",
+      "lane": "TOK",
+      "title": "Business-specific token specification",
+      "depends_on": [
+        "RB-063",
+        "RB-065"
+      ],
+      "acceptance": "Token type, supply, roles and legal linkage for actual issuer",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-067",
+      "rank": 67,
+      "priority": "P2",
+      "lane": "TOK",
+      "title": "Token contract implementation",
+      "depends_on": [
+        "RB-066"
+      ],
+      "acceptance": "Tests for mint, transfer rules, roles, pause/revoke only as justified",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-068",
+      "rank": 68,
+      "priority": "P2",
+      "lane": "TOK",
+      "title": "Contract threat model and independent review",
+      "depends_on": [
+        "RB-067"
+      ],
+      "acceptance": "Review report and remediated findings for selected contract",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-069",
+      "rank": 69,
+      "priority": "P2",
+      "lane": "TOK",
+      "title": "Testnet issuance lifecycle",
+      "depends_on": [
+        "RB-067",
+        "RB-068"
+      ],
+      "acceptance": "Deployment and test issuance/transfer/burn receipts",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-070",
+      "rank": 70,
+      "priority": "P2",
+      "lane": "TOK",
+      "title": "Token-register reconciliation",
+      "depends_on": [
+        "RB-064",
+        "RB-069"
+      ],
+      "acceptance": "Token events reconcile to authoritative legal register model",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-071",
+      "rank": 71,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Wallet ownership challenge",
+      "depends_on": [
+        "RB-041"
+      ],
+      "acceptance": "Nonce, domain, expiry, replay rejection and ownership verified",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-072",
+      "rank": 72,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Chain and settlement asset selection",
+      "depends_on": [
+        "RB-061",
+        "RB-062"
+      ],
+      "acceptance": "Actual support, fees, counterparty and authorized currency documented",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-073",
+      "rank": 73,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Settlement quote and expiration",
+      "depends_on": [
+        "RB-065",
+        "RB-071",
+        "RB-072"
+      ],
+      "acceptance": "Exact amount, decimals, fees, expiry and instrument version",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-074",
+      "rank": 74,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Wallet-native checkout testnet",
+      "depends_on": [
+        "RB-069",
+        "RB-073"
+      ],
+      "acceptance": "User-authorized transaction, state and receipt end to end",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-075",
+      "rank": 75,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Transaction indexing and finality",
+      "depends_on": [
+        "RB-074"
+      ],
+      "acceptance": "Chain confirmations, reorg handling and duplicate event protection",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-076",
+      "rank": 76,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Payment and token allocation reconciliation",
+      "depends_on": [
+        "RB-070",
+        "RB-075"
+      ],
+      "acceptance": "Amounts, recipient, token and register reconcile once",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-077",
+      "rank": 77,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Failure, cancellation and refund process",
+      "depends_on": [
+        "RB-076"
+      ],
+      "acceptance": "No premature success; refund/exception paths tested where applicable",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-078",
+      "rank": 78,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Production issuer-specific activation",
+      "depends_on": [
+        "RB-064",
+        "RB-065",
+        "RB-068",
+        "RB-076",
+        "RB-077"
+      ],
+      "acceptance": "Actual issuer authority, eligible investor and reviewed deployment proof",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-079",
+      "rank": 79,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "First authorized live investment",
+      "depends_on": [
+        "RB-078"
+      ],
+      "acceptance": "Actual wallet receipt, economic rights and register entry reconciled",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-080",
+      "rank": 80,
+      "priority": "P2",
+      "lane": "PAY",
+      "title": "Platform fee accounting",
+      "depends_on": [
+        "RB-027",
+        "RB-079"
+      ],
+      "acceptance": "Actual fee ledger, gross/net separation and reconciled receipt",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-081",
+      "rank": 81,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Investor portfolio ownership view",
+      "depends_on": [
+        "RB-070",
+        "RB-079"
+      ],
+      "acceptance": "Actual settled positions only; test assets separated",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-082",
+      "rank": 82,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Issuer reporting workflow",
+      "depends_on": [
+        "RB-036",
+        "RB-040"
+      ],
+      "acceptance": "Issuer-reported period data with provenance and access",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-083",
+      "rank": 83,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Investor performance reporting",
+      "depends_on": [
+        "RB-081",
+        "RB-082"
+      ],
+      "acceptance": "Actual financial and position evidence; no promised returns",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-084",
+      "rank": 84,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Distribution entitlement calculation",
+      "depends_on": [
+        "RB-063",
+        "RB-070",
+        "RB-082"
+      ],
+      "acceptance": "Contractual rules and entitlement snapshot independently checked",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-085",
+      "rank": 85,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Distribution execution and reconciliation",
+      "depends_on": [
+        "RB-084",
+        "RB-075"
+      ],
+      "acceptance": "Authorized payout with receipts and outstanding exceptions",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-086",
+      "rank": 86,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Investor notices and support",
+      "depends_on": [
+        "RB-081",
+        "RB-082"
+      ],
+      "acceptance": "Actual notices, service owner, next action and delivery receipt",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-087",
+      "rank": 87,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Compliance reporting exports",
+      "depends_on": [
+        "RB-062",
+        "RB-076",
+        "RB-085"
+      ],
+      "acceptance": "Authorized audit-ready records and access trail",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-088",
+      "rank": 88,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Revenue and cost ledger",
+      "depends_on": [
+        "RB-027",
+        "RB-080"
+      ],
+      "acceptance": "Recognized revenue versus collections and actual operating costs separated",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-089",
+      "rank": 89,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Partner attribution and compensation",
+      "depends_on": [
+        "RB-049",
+        "RB-062",
+        "RB-088"
+      ],
+      "acceptance": "Contractual attribution and payable amounts, no invented commission",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-090",
+      "rank": 90,
+      "priority": "P3",
+      "lane": "OPS",
+      "title": "Operational exception handling",
+      "depends_on": [
+        "RB-077",
+        "RB-085",
+        "RB-087"
+      ],
+      "acceptance": "Owner, severity, resolution and evidence for real discrepancies",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-091",
+      "rank": 91,
+      "priority": "P3",
+      "lane": "AGT",
+      "title": "OAuth interoperable agent identity",
+      "depends_on": [
+        "RB-023"
+      ],
+      "acceptance": "Verified provider, discovery, scopes, consent and revocation tested",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-092",
+      "rank": 92,
+      "priority": "P3",
+      "lane": "AGT",
+      "title": "Agent-safe passport and evidence access",
+      "depends_on": [
+        "RB-033",
+        "RB-034",
+        "RB-091"
+      ],
+      "acceptance": "Public/scoped projections without unauthorized disclosure",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-093",
+      "rank": 93,
+      "priority": "P3",
+      "lane": "AGT",
+      "title": "Agent mandate and matching operations",
+      "depends_on": [
+        "RB-043",
+        "RB-044",
+        "RB-091"
+      ],
+      "acceptance": "Scoped criteria, explained results and no autonomous advice claim",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-094",
+      "rank": 94,
+      "priority": "P3",
+      "lane": "AGT",
+      "title": "Agent deal-room collaboration",
+      "depends_on": [
+        "RB-051",
+        "RB-054",
+        "RB-091"
+      ],
+      "acceptance": "Participant-scoped actions and receipt readback",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-095",
+      "rank": 95,
+      "priority": "P3",
+      "lane": "AGT",
+      "title": "Agent commercial operator operations",
+      "depends_on": [
+        "RB-004",
+        "RB-005",
+        "RB-091"
+      ],
+      "acceptance": "Restricted tools for approved follow-up, explicit actor and audit trail",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-096",
+      "rank": 96,
+      "priority": "P3",
+      "lane": "AGT",
+      "title": "Agent transaction proposal and consent",
+      "depends_on": [
+        "RB-073",
+        "RB-091"
+      ],
+      "acceptance": "Human/authorized principal signs exact action; no silent payment",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-097",
+      "rank": 97,
+      "priority": "P3",
+      "lane": "AGT",
+      "title": "Agent settlement receipt access",
+      "depends_on": [
+        "RB-076",
+        "RB-091"
+      ],
+      "acceptance": "Own authorized receipts and reconciliation state only",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-098",
+      "rank": 98,
+      "priority": "P3",
+      "lane": "MKT",
+      "title": "Partner distribution integration",
+      "depends_on": [
+        "RB-089",
+        "RB-092"
+      ],
+      "acceptance": "One real integration with attribution and agreed terms",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-099",
+      "rank": 99,
+      "priority": "P3",
+      "lane": "MKT",
+      "title": "Market feedback and conversion experiments",
+      "depends_on": [
+        "RB-014",
+        "RB-015",
+        "RB-020"
+      ],
+      "acceptance": "Real responses, funnel metrics and measured iteration",
+      "status": "PLANNED"
+    },
+    {
+      "id": "RB-100",
+      "rank": 100,
+      "priority": "P3",
+      "lane": "MKT",
+      "title": "Repeatable global expansion",
+      "depends_on": [
+        "RB-079",
+        "RB-088",
+        "RB-098",
+        "RB-099"
+      ],
+      "acceptance": "Repeat paid transactions and new market validated with legal and commercial evidence",
+      "status": "PLANNED"
+    }
+  ]
+}
