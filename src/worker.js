@@ -1,5 +1,5 @@
 import {mcp} from "./mcp.js";
-import {validateIntake,SAMPLE} from "./core.js";
+import {validateIntake,SAMPLE,previewQuote} from "./core.js";
 import {platform} from "./platform.js";
 import {care} from "./care.js";
 import {passport} from "./passport.js";
@@ -12,8 +12,9 @@ async function limit(req,env){const ip=req.headers.get("CF-Connecting-IP")||"loc
 function admin(req,env){return Boolean(env.ADMIN_TOKEN&&req.headers.get("authorization")==="Bearer "+env.ADMIN_TOKEN);}
 async function feedbackReady(env){try{await env.DB.prepare("SELECT id FROM market_feedback LIMIT 1").first();return true;}catch{return false;}}
 const worker={async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.method;
- if(p==="/api/mcp")return mcp(req,{async read(name){
-  const paths={get_platform_status:"/api/health",list_business_previews:"/api/offers",get_testnet_config:"/api/testnet/config",get_inquiry_status:"/api/health"};
+ if(p==="/api/mcp")return mcp(req,{async read(name,args={}){
+  if(name==="preview_sandbox_quote"){try{return {...previewQuote(args.amount),real_payment:false,legal_rights:false,notice:"Nonbinding simulation; no order created"};}catch{return {error:"Invalid sandbox amount"};}}
+  const paths={get_sandbox_business:"/api/sandbox",get_platform_status:"/api/health",list_business_previews:"/api/offers",get_testnet_config:"/api/testnet/config",get_inquiry_status:"/api/health"};
   const response=await worker.fetch(new Request(new URL(paths[name],u.origin)),env);
   const data=await response.json();if(!response.ok)return {error:data.error||"Service unavailable"};
   return name==="get_inquiry_status"?{ready:data.intake_ready===true,mode:"preview",real_investing:false}:data;
