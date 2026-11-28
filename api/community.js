@@ -33,8 +33,8 @@ export default async function handler(req,res){
  let v;try{v=joinInput(x);}catch{return send(400,{error:"Check your form and consent"});}
  const secret=randomBytes(32).toString("hex"),id=randomUUID(),code=randomBytes(8).toString("hex");
  const rate=hash(String(req.headers["x-vercel-forwarded-for"]||req.headers["x-forwarded-for"]||"unknown").split(",")[0].trim());
- const rows=await sql`WITH inserted AS (INSERT INTO rb_community_members(id,email,name,role,region,detail,consent_version,token_hash,referral_code,referred_by,rate_key,campaign)
- SELECT ${id},${v.email},${v.name},${v.role},${v.region},${v.detail},${v.consent_version},${hash(secret)},${code},(SELECT id FROM rb_community_members WHERE referral_code=${v.ref}),${rate},${campaignId(x.campaign)}
+ const rows=await sql`WITH inserted AS (INSERT INTO rb_community_members(id,email,name,role,region,detail,consent_version,token_hash,referral_code,referred_by,rate_key,campaign,commercial_opt_in)
+ SELECT ${id},${v.email},${v.name},${v.role},${v.region},${v.detail},${v.consent_version},${hash(secret)},${code},(SELECT id FROM rb_community_members WHERE referral_code=${v.ref}),${rate},${campaignId(x.campaign)},${x.commercial_opt_in===true}
  WHERE (SELECT count(*) FROM rb_community_members WHERE rate_key=${rate} AND created_at>now()-interval '1 hour')<8
  ON CONFLICT(email) DO NOTHING RETURNING id,role,referral_code,verified), awarded AS (INSERT INTO rb_community_events(member_id,event_key,points) SELECT id,'genesis',100 FROM inserted RETURNING member_id) SELECT *,100 AS points FROM inserted`;
  if(!rows.length)return send(409,{error:"Registration not created. If registered, use your saved access key; otherwise retry later."});
