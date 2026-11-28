@@ -21,6 +21,11 @@
       "method": "GET",
       "path": "/api/testnet/config",
       "description": "Testnet configuration, not real investing."
+    },
+    {
+      "method": "GET",
+      "path": "/api/p0-inquiry",
+      "description": "Showcase professional inquiry readiness, not investment availability."
     }
   ],
   "human_routes": [
@@ -43,7 +48,13 @@
       "path": "/api/intake",
       "availability": "Operational Worker with actual intake readiness; same-origin browser only",
       "scope": "Consented enquiry; not investment commitment"
+    },
+    {
+      "method": "POST",
+      "path": "/api/p0-inquiry",
+      "availability": "Showcase inquiry readiness true; same-origin browser consented inquiry",
+      "scope": "Professional enquiry, not a financial transaction"
     }
   ],
-  "agent_auth": "No delegated write or financial execution permission in this preview. Public read endpoints only. Never transmit secrets or private documents."
+  "agent_auth": "Public MCP reads; separately provisioned scoped Vercel inquiry principals only where configured. No delegated financial execution. See UHAIL manifest and MCP tool discovery."
 }
