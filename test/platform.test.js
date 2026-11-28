@@ -92,6 +92,10 @@ test("private deal rooms enforce membership, scoped identity, replay, parent own
  assert.equal((await req(e,entries,{token:B,data:withdraw})).status,409);
  assert.equal((await req(e,entries,{token:A,data:withdraw})).status,201);
  assert.equal((await req(e,entries,{token:B})).body.entries.length,4);
+ const agent=await req(e,"/api/agent",{token:A,data:{operation:"get_deal_entries",arguments:{room_id:rid}}});assert.equal(agent.body.entries.length,4);
+ const replay=await req(e,"/api/agent",{token:B,data:{operation:"append_deal_entry",arguments:{room_id:rid,...q}}});assert.equal(replay.body.id,first.body.id);
+ const denied=await req(e,"/api/agent",{token:C,data:{operation:"get_deal_entries",arguments:{room_id:rid}}});assert.ok(denied.body.error);
+
  await req(e,members,{token:admin,data:{principal_id:"investor-agent",role:"investor",revoke:true}});
  assert.equal((await req(e,entries,{token:B})).status,404);
  await req(e,base+"/"+rid+"/close",{token:admin,data:{}});
