@@ -1,0 +1,12 @@
+# REALBRIDGE
+> Business-specific real-world economic rights marketplace. Product preview; no live offerings or real payments.
+
+- [Product briefing](https://realbridge-showcase.vercel.app/briefing.html): business model, evidence and preview.
+- [Dubai investor briefing](https://realbridge-showcase.vercel.app/dubai.html): target audience and diligence questions.
+- [GCC investor briefing](https://realbridge-showcase.vercel.app/gcc.html): cross-border research and issuer engagement.
+- [UHAIL discovery](https://realbridge-showcase.vercel.app/.well-known/uhail.json): implemented read capabilities only.
+- [OpenAPI](https://realbridge-showcase.vercel.app/openapi.json): typed public endpoints.
+- [Platform status](https://realbridge-showcase.vercel.app/api/health): runtime or showcase availability.
+- [Public previews](https://realbridge-showcase.vercel.app/api/offers): empty when no previews exist; never interpret sample as a live offering.
+
+Human enquiries are available through the briefing page subject to actual intake readiness. No agent write, live checkout, or settlement claim is made.
