@@ -97,6 +97,26 @@
       "idempotency": false
     },
     {
+      "id": "mcp.sandbox",
+      "operation": "get_sandbox_business",
+      "description": "Read fictional business example",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://realbridge-showcase.vercel.app/api/mcp",
+      "idempotency": false
+    },
+    {
+      "id": "mcp.quote",
+      "operation": "preview_sandbox_quote",
+      "description": "Calculate nonbinding sandbox quote",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://realbridge-showcase.vercel.app/api/mcp",
+      "idempotency": false
+    },
+    {
       "id": "inquiry.status",
       "description": "Read professional enquiry service readiness; no contact data",
       "effect": "read",

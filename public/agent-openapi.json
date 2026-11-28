@@ -1,0 +1,273 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "REALBRIDGE Agent Operations",
+    "version": "1.0.0",
+    "description": "Public research and scoped consented introductions; no real investment orders."
+  },
+  "servers": [
+    {
+      "url": "https://realbridge-showcase.vercel.app"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "agentBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Operation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "operation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "get_platform_status"
+              },
+              "arguments": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "operation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "list_business_previews"
+              },
+              "arguments": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "operation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "get_testnet_config"
+              },
+              "arguments": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "operation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "get_inquiry_status"
+              },
+              "arguments": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "operation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "get_sandbox_business"
+              },
+              "arguments": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "operation",
+              "arguments"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "preview_sandbox_quote"
+              },
+              "arguments": {
+                "type": "object",
+                "required": [
+                  "amount"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,7}(\\.[0-9]{1,2})?$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "operation",
+              "arguments"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "submit_professional_inquiry"
+              },
+              "arguments": {
+                "type": "object",
+                "required": [
+                  "request_id",
+                  "audience",
+                  "name",
+                  "consent"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{16,80}$"
+                  },
+                  "audience": {
+                    "type": "string",
+                    "enum": [
+                      "funding",
+                      "partner",
+                      "investor",
+                      "issuer",
+                      "other"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "company": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "country": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 1200
+                  },
+                  "consent": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "operation",
+              "arguments"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "get_inquiry_receipt"
+              },
+              "arguments": {
+                "type": "object",
+                "required": [
+                  "request_id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{16,80}$"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/api/agent": {
+      "post": {
+        "operationId": "invokeAgentOperation",
+        "description": "Bearer mandatory for submit_professional_inquiry and get_inquiry_receipt; public for other operations.",
+        "security": [
+          {},
+          {
+            "agentBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Operation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or operation rejected"
+          },
+          "401": {
+            "description": "Scoped authorization required"
+          },
+          "403": {
+            "description": "Origin rejected"
+          },
+          "405": {
+            "description": "Method not allowed"
+          },
+          "415": {
+            "description": "JSON required"
+          },
+          "503": {
+            "description": "Outcome unconfirmed; retry writes with original key"
+          }
+        }
+      }
+    }
+  }
+}

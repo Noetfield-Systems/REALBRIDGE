@@ -23,7 +23,7 @@ test('advertised operations map to actual Vercel rewrites and JSON fixtures',()=
   for(const k of schema.required??[])assert.ok(Object.hasOwn(data,k));
  }
  assert.equal(parse('preview/health.json').live_investing,false);
- const mcp=manifest.capabilities.filter(c=>c.interface.endsWith('/api/mcp'));assert.equal(mcp.length,4);
+ const mcp=manifest.capabilities.filter(c=>c.interface.endsWith('/api/mcp'));assert.equal(mcp.length,6);
  assert.equal(parse('preview/testnet.json').real_investing,false);
  assert.deepEqual(parse('preview/offers.json').offers,[]);
 });

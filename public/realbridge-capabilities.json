@@ -25,7 +25,7 @@
     {
       "method": "GET",
       "path": "/api/p0-inquiry",
-      "description": "Vercel professional enquiry readiness; not private inquiry data."
+      "description": "Showcase professional inquiry readiness, not investment availability."
     }
   ],
   "human_routes": [
@@ -55,8 +55,8 @@
     {
       "method": "POST",
       "path": "/api/p0-inquiry",
-      "availability": "Vercel readiness true; same-origin browser",
-      "scope": "Consented professional enquiry; not an investment commitment"
+      "availability": "Showcase inquiry readiness true; same-origin browser consented inquiry",
+      "scope": "Professional enquiry, not a financial transaction"
     },
     {
       "method": "POST",
@@ -66,11 +66,14 @@
       "scope": "Consented professional enquiry for represented principal"
     }
   ],
-  "agent_auth": "Public reads require no credentials. Scoped MCP enquiry submission is conditional; no verified live Action profile or financial permissions. Do not transmit keys or sensitive documents.",
+  "agent_auth": "Public reads; separately provisioned scoped Vercel inquiry principals where configured. Cloudflare sandbox task lifecycle is conditional on runtime and sandbox:write. No financial execution. Discover available tools at runtime; live Action/Commerce not verified.",
   "discovery": {
     "uhail": "/.well-known/uhail.json",
     "openapi": "/openapi.json",
     "mcp": "/api/mcp",
-    "llms": "/llms.txt"
+    "llms": "/llms.txt",
+    "a2a_card": "/.well-known/agent-card.json",
+    "agent_openapi": "/agent-openapi.json",
+    "agent_http": "/api/agent"
   }
 }

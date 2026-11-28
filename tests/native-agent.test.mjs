@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {a2a,agentCard} from "../src/a2a.js";
+import {invoke,validArgs,submitTool,publicTools} from "../src/mcp.js";
+import {previewQuote,SAMPLE} from "../src/core.js";
+const adapter={authenticate:async req=>req.headers.get("authorization")==="Bearer approved"?{id:"principal"}:null,read:async(name,args)=>name==="preview_sandbox_quote"?{...previewQuote(args.amount),real_payment:false}:name==="get_sandbox_business"?SAMPLE:{offers:[]},submit:async(p,a)=>({id:a.request_id,status:"received",principal:p.id}),receipt:async(p,a)=>({id:a.request_id,status:"received",principal:p.id})};
+const request=async(operation,args={},token="")=>a2a(new Request("https://example.test/api/a2a",{method:"POST",headers:{"content-type":"application/json",authorization:token},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"message/send",params:{message:{kind:"message",role:"user",messageId:"test-message",parts:[{kind:"data",data:{operation,arguments:args}}]}}})}),adapter).then(r=>r.json());
+const data=r=>r.result.parts[0].data;
+const args={request_id:"test_request_12345678",audience:"investor",name:"Test Principal",consent:true};
+test("A2A discovery and simulation return structured messages",async()=>{assert.deepEqual(data(await request("list_business_previews")).offers,[]);const q=data(await request("preview_sandbox_quote",{amount:"100.25"}));assert.equal(q.amount_minor,10025);assert.equal(q.real_payment,false);assert.equal(data(await request("get_sandbox_business")).state,"sandbox");});
+test("A2A commercial operation rejects anonymous and returns authorized receipt",async()=>{assert.equal(data(await request("submit_professional_inquiry",args)).error,"Scoped authorization required");assert.equal(data(await request("submit_professional_inquiry",args,"Bearer approved")).status,"received");assert.equal(data(await request("get_inquiry_receipt",{request_id:args.request_id},"Bearer approved")).principal,"principal");assert.ok(data(await request("get_inquiry_receipt",{request_id:args.request_id})).error);});
+test("shared validation rejects false consent and extraneous identity",async()=>{assert.equal(validArgs(submitTool.inputSchema,{...args,consent:false}),false);assert.equal(validArgs(submitTool.inputSchema,{...args,email:"other@example.test"}),false);assert.equal(validArgs(submitTool.inputSchema,args),true);assert.ok((await invoke(adapter,null,"preview_sandbox_quote",{amount:100})).error);});
+test("agent card matches implementation and does not claim tasks or streaming",()=>{const card=JSON.parse(readFileSync(new URL("../public/.well-known/agent-card.json",import.meta.url),"utf8"));assert.deepEqual(card,agentCard("https://realbridge-showcase.vercel.app"));assert.equal(card.capabilities.streaming,false);assert.equal(publicTools.length,6);});
