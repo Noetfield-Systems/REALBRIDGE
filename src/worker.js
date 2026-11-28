@@ -6,6 +6,7 @@ import {validateIntake,SAMPLE,previewQuote} from "./core.js";
 import {platform} from "./platform.js";
 import {care} from "./care.js";
 import {passport} from "./passport.js";
+import {dealRoom} from "./deal-room.js";
 import {validateFeedback} from "./feedback.js";
 const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers});
@@ -29,6 +30,7 @@ const worker={async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.m
  if(p==="/api/feedback"&&m==="POST"){let x;try{x=validateFeedback(await body(req));}catch{return fail("Invalid feedback");}try{if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO market_feedback(id,audience,relevance,priority,created_at) VALUES(?,?,?,?,?)").bind(id,x.audience,x.relevance,x.priority,now),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"feedback.created",id,now)]);return json({id,status:"received"},201);}catch{return fail("Feedback unavailable; please use your invitation reply",503);}}
  if(p==="/api/admin/feedback"&&m==="GET"){if(!admin(req,env))return fail("Unauthorized",401);try{const {results}=await env.DB.prepare("SELECT id,audience,relevance,priority,created_at FROM market_feedback ORDER BY created_at DESC LIMIT 100").all();return json({items:results});}catch{return fail("Feedback unavailable",503);}}
  if(p==="/api/intake"&&m==="POST"){try{const x=validateIntake(await body(req));if(!env.DB)return fail("Intake unavailable; please retry",503);if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO intake(id,kind,email,name,company,country,detail,consent_version,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,x.kind,x.email,x.name,x.company,x.country,x.detail,x.consent_version,now),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"intake.created",id,now)]);return json({id,status:"received"},201);}catch(e){if(e instanceof SyntaxError||/^Invalid|^Select|^Request/.test(e.message))return fail("Invalid form; check your entries");return fail("Unable to save request; please retry",503);}}
+ const dealRoute=await dealRoom(req,env,p,m);if(dealRoute)return dealRoute;
  const passportRoute=await passport(req,env,p,m);if(passportRoute)return passportRoute;
  const careRoute=await care(req,env,p,m);if(careRoute)return careRoute;
  const routed=await platform(req,env,p,m);if(routed)return routed;
