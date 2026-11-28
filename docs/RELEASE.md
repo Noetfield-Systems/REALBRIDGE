@@ -1,0 +1,5 @@
+# Release status
+Implemented: public responsive UI, empty catalog API, D1 intake and audit, admin read endpoint (secret required), basic rate limit, local simulated checkout, Node unit tests, CI, Worker config.
+Not implemented: live offering activation, legal entity and agreement, identity provider, verified wallet ownership, issuer tenant access, real quotes, signed contracts, settlement/reconciliation/refunds, legal register, token issuance, distribution, independent security review, production privacy/support contact.
+No live investment, payment destination, real token, return claims, or fake funded amounts. Public preview may ship separately from live financial activity. Obtain actual Cloudflare D1 ID and provision secrets before enabling public intake; verify POST receipt and DB readback. No personal data in repository.
+Month 1: public preview, intake, user interviews, full sandbox. Month 2: partner/issuer integration and authenticated testnet. Month 3: first authorized settlement and allocation target. Months 4–12: repeatability, reporting, scale. Targets not results.
