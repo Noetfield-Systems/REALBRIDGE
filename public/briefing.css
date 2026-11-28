@@ -54,3 +54,108 @@ body.rb-marketing.rb-gulf .gulf-hero h1{font-size:clamp(49px,5.55vw,85px);letter
 .feedback-band{background:#152a3b}.feedback-layout #send-feedback:not([hidden]){display:inline-flex;width:100%;margin-top:14px}.feedback-layout #send-feedback[hidden]{display:none}
 @media(max-width:1000px){.gulf-hero-inner{column-gap:22px}.hero-signature{max-width:380px}.thesis-grid,.enquiry-layout{gap:36px}.thesis-band{padding:65px 0}.tour-content{padding:24px;gap:20px}}
 @media(max-width:700px){.gulf-hero-inner{display:flex;flex-direction:column;align-items:stretch}.hero-copy{max-width:none}.hero-signature{display:none}.gulf-hero-foot{margin-top:auto}.thesis-band{padding:46px 0}.thesis-grid,.enquiry-layout,.tour-content{grid-template-columns:1fr;gap:24px}.thesis-grid h2{font-size:38px}.thesis-grid>div>p{font-size:15px}.thesis-factors article{padding:17px 0}.tour-nav{padding:13px 14px}.tour-preview{display:none}.tour-links{font-size:11px;gap:10px}.tour-content{padding:15px}.tour-feature{padding:18px}.tour-footer{padding:12px 14px}.enquiry-layout{padding:48px 0}.enquiry-layout form{padding:19px}.enquiry-fields{grid-template-columns:1fr;gap:12px}body.rb-marketing.rb-gulf .gulf-hero h1{font-size:clamp(36px,10.6vw,61px)}}
+
+/* Signature Edition — one art direction: obsidian, platinum, champagne and original architectural imagery. */
+body.rb-marketing.rb-gulf.rb-signature{--g-ink:#edf0f4;--g-paper:#0a111c;--g-muted:#b2becd;--g-line:#27313e;--g-dark:#080f1b;--g-mid:#101c2b;--g-gold:#d8bd89;--g-gold-ink:#d3bd93;background:var(--g-paper);color:var(--g-ink);font-family:var(--g-font)}
+.rb-signature .shell{width:min(1380px,90%)}.rb-signature .section{padding:88px 0}
+body.rb-marketing.rb-gulf.rb-signature .top .brand,.rb-signature .foot .brand{color:#f5f6f8;gap:11px}
+.rb-signature .brand-mark{background:transparent;border:0;width:40px;height:40px;color:#e1c18b}.rb-signature .brand-mark svg{width:39px;height:39px}
+.signature-wordmark{font:750 19px/1.05 var(--g-display);letter-spacing:.035em;display:block}.signature-wordmark small{display:block;font:500 7.5px/1.6 var(--g-font);letter-spacing:.15em;color:#bdc8d5;margin-top:3px}
+.rb-signature .top{min-height:84px;border-bottom:1px solid #e6d2b32b;gap:25px}
+body.rb-marketing.rb-gulf.rb-signature .top nav{font-size:13px;gap:clamp(18px,3vw,44px);color:#f0f2f6}
+body.rb-marketing.rb-gulf.rb-signature .top .button{min-height:40px;border-radius:100px;border-color:#ead0a47a;padding-inline:18px;color:#f2dfbd}
+.rb-signature .gulf-hero{min-height:100svh;background:#080f1b}
+.rb-signature .hero-photo{background:#080f1b}.rb-signature .hero-mosaic{inset:0}
+.rb-signature .hero-mosaic img{object-position:58% center;filter:none;animation:signature-arrival 2.1s cubic-bezier(.16,1,.3,1) both}
+.rb-signature .gulf-shade{background:linear-gradient(90deg,#060c17b3 0%,#060c1738 36%,#060c1700 67%),linear-gradient(180deg,#060c1766 0%,transparent 20%,transparent 74%,#080f1be8 100%)}
+.rb-signature .gulf-hero-inner{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-height:100svh;padding:clamp(135px,19vh,200px) 0 26px}
+.rb-signature .hero-copy{margin:0;padding:0 0 120px;max-width:760px}
+body.rb-marketing.rb-gulf.rb-signature .gulf-eyebrow{font-size:10px;letter-spacing:.19em;color:#ead1a1}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero h1{font-size:clamp(50px,6.3vw,96px);font-weight:600;letter-spacing:-.069em;line-height:1.015;margin:24px 0 24px}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero h1 span{color:#e7cfa5}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero .lead{max-width:510px;font-size:clamp(17px,1.55vw,22px);line-height:1.58;color:#d9e0e9}
+.rb-signature .actions{margin-top:27px;gap:10px}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero .button{border-radius:100px;min-height:52px;padding:14px 23px;font-size:13px}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero .button-dark{background:#eee5d3;border-color:#eee5d3;color:#101722}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero .button-plain{background:#0c142c28;border-color:#e3d7c56b;color:#f8f4ee;backdrop-filter:blur(9px)}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero .note{margin-top:15px;color:#c6cfdb}
+.rb-signature .gulf-hero-foot{margin-top:auto;border-color:#ffffff35;padding-top:19px;gap:24px}
+.rb-signature .gulf-hero-foot strong{font-size:14px;color:#edf0f5}
+@keyframes signature-arrival{from{transform:scale(1.045);opacity:.8}to{transform:scale(1);opacity:1}}
+.rb-signature .trust-strip{border-bottom:1px solid #27313e;padding:23px 0;gap:17px}
+.rb-signature .trust-strip div{font-size:13px;color:#d1d8e3;font-weight:500}.rb-signature .trust-strip span{color:#d8bd89}
+body.rb-marketing.rb-gulf.rb-signature h2{font-weight:560;letter-spacing:-.052em}
+body.rb-marketing.rb-gulf.rb-signature p{color:#b2becd}
+body.rb-marketing.rb-gulf.rb-signature .eyebrow{color:#d3bd93}
+.rb-signature .gulf-intro{padding:75px 0 70px;border-top:1px solid #27313e}
+.rb-signature .gulf-intro-grid{gap:80px;align-items:center}
+.rb-signature .inline-link,.rb-signature .proof a{color:#e4ca9d}
+.rb-signature .section-head{margin-bottom:36px;gap:56px}
+.rb-signature .section-head h2{font-size:clamp(36px,4.2vw,64px)}
+.rb-signature .thesis-band{background:#101a28;border-block:1px solid #293443;padding:76px 0}
+.rb-signature .thesis-factors article,.rb-signature .thesis-factors article:last-child{border-color:#354252}
+.rb-signature .thesis-factors article>span{color:#d6bc8f}
+.rb-signature .product-tour{background:#0d1623}
+.rb-signature .tour-window{background:#101b2a;border:1px solid #3a4557;border-radius:18px;box-shadow:0 24px 80px #0004}
+.rb-signature .tour-nav{background:#151f2e;border-color:#344152;padding:18px 24px}
+.rb-signature .tour-content{padding:27px;gap:30px}
+.rb-signature .tour-step{padding:20px 12px;border-color:#354151;border-radius:5px;transition:background .2s,color .2s}
+.rb-signature .tour-step:hover{background:#1e2c3e}
+.rb-signature .tour-feature{background:#e9e6df;color:#131d2a;border-radius:12px;padding:28px}
+body.rb-marketing.rb-gulf.rb-signature .tour-feature p{color:#5c6470}
+.rb-signature .tour-kicker{color:#80663b}.rb-signature .tour-cta{border-radius:7px;background:#111d2a}
+.rb-signature .tour-footer{border-color:#334151;background:#101b2a}
+.rb-signature .sector-grid{gap:18px}
+.rb-signature .sector{position:relative;border:1px solid #354152;border-radius:12px;min-height:400px;background:#142131;isolation:isolate}
+.rb-signature .sector-image{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:-1}
+.rb-signature .sector-image img{filter:saturate(.76);object-fit:cover}
+.rb-signature .sector-image:after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,#0a111c10 0%,#0a111c15 35%,#0a111cd4 76%,#0a111c 100%)}
+.rb-signature .sector-image>span{z-index:1;background:#0d1726ba;color:#f0dfc2;border:1px solid #e9d1a64d;border-radius:100px;padding:6px 12px;top:17px;left:17px}
+.rb-signature .sector-body{position:absolute;bottom:0;left:0;right:0;padding:24px 23px}
+.rb-signature .sector h3{font-size:27px;color:#fff}
+body.rb-marketing.rb-gulf.rb-signature .sector p{color:#d3dce7;min-height:0;font-size:13px}
+.rb-signature .sector .inline-link{margin-top:17px;font-size:12px}
+.rb-signature .product-band{background:#101a28;border-block:1px solid #293443}
+.rb-signature .bento{gap:15px;background:transparent;border:0}
+.rb-signature .bento article{background:#142132;border:1px solid #364152;border-radius:13px}
+.rb-signature .bento-primary{padding:30px}
+.rb-signature .passport-preview{background:#e9e6df;border-radius:9px;color:#152131}
+body.rb-marketing.rb-gulf.rb-signature .passport-preview .eyebrow{color:#69717c}
+.rb-signature .concept-icon{border-radius:12px}
+.rb-signature .journey article{border-color:#877458}
+.rb-signature .journey article>span{color:#d8bd89}
+.rb-signature .audience-band{background:#0d1623;border-color:#27313e}
+.rb-signature .audience-grid{gap:12px;background:transparent;border:0}
+.rb-signature .audience-grid article{background:#142131;border:1px solid #344050;border-radius:12px;padding:28px}
+.rb-signature .status-grid article{border-color:#354152}
+.rb-signature .status-grid .mini-tag{background:#172537;color:#d3dfec;border-color:#344354}
+.rb-signature .enquiry-band{background:#111d2b;border-top:1px solid #354152}
+.rb-signature .enquiry-layout{padding:78px 0}
+.rb-signature .enquiry-layout form,.rb-signature .feedback-layout form{background:#eae7e0;border-radius:12px;color:#182333}
+body.rb-marketing.rb-gulf.rb-signature .enquiry-layout form p,body.rb-marketing.rb-gulf.rb-signature .feedback-layout form p{color:#535d69}
+.rb-signature .feedback-band{background:#0d1623;border-top:1px solid #293443}
+.rb-signature .feedback-layout{padding:58px 0}
+.rb-signature .foot{border-top:1px solid #293443}
+.rb-signature .foot .brand-mark{background:transparent}
+.rb-signature .disclosure{color:#a8b6c7!important}
+@media(max-width:1000px){.rb-signature .section{padding:65px 0}.rb-signature .sector{min-height:340px}.rb-signature .top{gap:13px;min-height:76px}.rb-signature .gulf-hero-inner{padding-top:155px}.rb-signature .hero-copy{max-width:650px}.rb-signature .gulf-intro-grid{gap:24px}.rb-signature .thesis-band{padding:60px 0}}
+@media(max-width:700px){.rb-signature .shell{width:91%}.rb-signature .top{min-height:0;grid-template-rows:38px 28px;gap:5px 8px;padding:10px 0 7px}
+.rb-signature .signature-wordmark{font-size:14px;letter-spacing:.025em}.rb-signature .signature-wordmark small{font-size:5.7px;margin-top:2px}.rb-signature .top .brand-mark{width:30px;height:30px}.rb-signature .top .brand-mark svg{width:30px;height:30px}
+body.rb-marketing.rb-gulf.rb-signature .top nav{font-size:10px;gap:3px}body.rb-marketing.rb-gulf.rb-signature .top .button{min-height:34px;font-size:10px;padding:7px 10px}
+.rb-signature .gulf-hero-inner{padding:120px 0 19px;min-height:100svh}
+.rb-signature .hero-copy{padding:0 0 35px;max-width:none}
+body.rb-marketing.rb-gulf.rb-signature .gulf-eyebrow{font-size:9px;letter-spacing:.1em}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero h1{font-size:clamp(36px,10.6vw,60px);line-height:1.055;letter-spacing:-.06em;margin:18px 0 16px}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero .lead{font-size:16px;max-width:340px;line-height:1.55}
+.rb-signature .actions{margin-top:20px;gap:7px}
+body.rb-marketing.rb-gulf.rb-signature .gulf-hero .button{min-height:43px;font-size:11px;padding:10px 13px;flex:1 1 130px}
+.rb-signature .hero-mosaic{inset:25% 0 0}.rb-signature .hero-mosaic img{object-position:68% center}
+.rb-signature .gulf-shade{background:linear-gradient(180deg,#080f1b 0%,#080f1b 25%,#080f1b85 39%,#080f1b30 53%,transparent 70%,#080f1bd9 100%)}
+.rb-signature .gulf-hero-foot:before{height:140px}.rb-signature .gulf-hero-foot strong{font-size:12px}.rb-signature .gulf-location{font-size:9px}
+.rb-signature .trust-strip{gap:12px 8px;padding:18px 0}.rb-signature .trust-strip div{font-size:11px}
+.rb-signature .section,.rb-signature .gulf-intro,.rb-signature .thesis-band{padding:46px 0}.rb-signature .section-head{gap:15px;margin-bottom:22px}
+.rb-signature .sector-grid{gap:12px}.rb-signature .sector{min-height:300px}.rb-signature .sector-body{padding:21px}
+.rb-signature .tour-window{border-radius:12px}.rb-signature .tour-nav{padding:13px}.rb-signature .tour-content{padding:13px;gap:17px}.rb-signature .tour-step{padding:14px 5px}.rb-signature .tour-feature{padding:18px}
+.rb-signature .bento-primary,.rb-signature .audience-grid article{padding:20px}
+.rb-signature .enquiry-layout,.rb-signature .feedback-layout{padding:44px 0}}
+@media(prefers-reduced-motion:reduce){.rb-signature .hero-mosaic img{animation:none!important}}
