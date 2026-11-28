@@ -24,7 +24,7 @@ sendFeedback.addEventListener("click",async()=>{
 form.addEventListener("input",()=>{sendFeedback.disabled=false;response.hidden=true;});
 
 /* Maintain the existing Cloudflare feedback route; the Vercel inquiry adapter is separate from the investment runtime. */
-for(const img of document.querySelectorAll(".photo-frame img")){const fallback=()=>{img.hidden=true;img.closest(".photo-frame").classList.add("photo-unavailable");};img.addEventListener("error",fallback,{once:true});if(img.complete&&img.naturalWidth===0)fallback();}
+for(const img of document.querySelectorAll(".photo-frame img")){const fallback=()=>{img.hidden=true;img.closest(".photo-frame").classList.add("photo-unavailable");if(img.classList.contains("hero-image")){const caption=document.querySelector(".gulf-location span:last-child");if(caption)caption.textContent="REALBRIDGE · Concept illustration";}};img.addEventListener("error",fallback,{once:true});if(img.complete&&img.naturalWidth===0)fallback();}
 const inquiry=document.querySelector("#inquiry-form"),inquiryStatus=document.querySelector("#inquiry-status"),inquiryButton=document.querySelector("#inquiry-submit");
 for(const a of document.querySelectorAll("[data-inquiry]"))a.addEventListener("click",()=>{document.querySelector("#inquiry-audience").value=a.dataset.inquiry;});
 if(allowed.has(cohort))document.querySelector("#inquiry-audience").value=cohort;
