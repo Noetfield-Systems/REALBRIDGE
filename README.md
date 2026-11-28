@@ -18,3 +18,6 @@ The /#/testnet route supports Base Sepolia mock-credit approval, fictional busin
 
 ## Product and brand standard
 The [Product & Brand North Star](docs/PRODUCT_BRAND_NORTH_STAR.md) defines the stable product positioning, ICP, competitive quality target and shared UX standard for all surfaces.
+
+## Capital planning and machine discovery
+The issuer capital planner at /#/business/capital-plan runs local hypothetical CAD scenarios without storing user inputs. It compares equity dilution, interest-only debt and a capped revenue-share example; it is not an offer, valuation, suitability assessment or recommendation. /realbridge-capabilities.json documents preview-only capabilities and links to runtime health; actual intake requires the Worker and D1. See AGENTS.md for public implementation requirements.

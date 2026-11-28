@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {scenario,cents} from "../public/capital-math.js";
+const input={target:"250000",preMoney:"1000000",annualBps:"800",months:"24",capBps:"15000"};
+test("capital scenarios: exact minor units, dilution and simple interest",()=>{const x=scenario(input);assert.equal(x.mode,"illustrative");assert.equal(x.target,25000000);assert.equal(x.post,125000000);assert.equal(x.dilutionBps,2000);assert.equal(x.interest,4000000);assert.equal(x.debtTotal,29000000);assert.equal(x.capped,37500000);assert.equal(cents("0.01"),1);});
+test("capital scenario rounding is explicit",()=>{const x=scenario({...input,target:"1.01",preMoney:"2.00",annualBps:"10000",months:"6",capBps:"15000"});assert.equal(x.interest,51);assert.equal(x.capped,152);});
+test("invalid and unbounded inputs rejected",()=>{for(const patch of [{target:"0"},{target:"1e6"},{target:"1.001"},{target:"999999999"},{preMoney:"-1"},{annualBps:"10001"},{months:"0"},{months:"121"},{capBps:"9999"}])assert.throws(()=>scenario({...input,...patch}));});
