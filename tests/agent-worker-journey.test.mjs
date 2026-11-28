@@ -56,3 +56,31 @@ test("worker advertises only authorized native tools",async()=>{
  const card=await worker.fetch(new Request(endpoint+"/.well-known/agent-card.json"),env);assert.equal((await card.json()).url,endpoint+"/api/a2a");
  }finally{db.close();}
 });
+
+async function rpc(env,method,params,token=""){
+ const r=await worker.fetch(new Request(endpoint+"/api/a2a",{method:"POST",headers:{"content-type":"application/json",...(token?{authorization:"Bearer "+token}:{})},body:JSON.stringify({jsonrpc:"2.0",id:7,method,params})}),env);
+ return r.json();
+}
+const message=(operation,args,taskId)=>({message:{kind:"message",role:"user",messageId:"delegation-test",...(taskId?{taskId,contextId:taskId}:{}),parts:[{kind:"data",data:{operation,arguments:args}}]}});
+test("A2A durable delegated sandbox tasks reconcile across transports",async()=>{
+ const db=database();try{const env=await environment(db);
+ const args={amount:"225.00",request_id:"delegate_request_12345678"};
+ const created=(await rpc(env,"message/send",message("delegate_sandbox_checkout",args),A)).result;
+ assert.equal(created.kind,"task");assert.equal(created.status.state,"input-required");
+ const id=created.id;
+ assert.equal((await rpc(env,"tasks/get",{id},B)).error.code,-32001);
+ assert.equal((await rpc(env,"tasks/get",{id})).error.code,-32001);
+ assert.equal((await rpc(env,"message/send",message("delegate_sandbox_checkout",args),A)).result.id,id);
+ assert.equal((await rpc(env,"tasks/get",{id},A)).result.artifacts[0].parts[0].data.amount_minor,22500);
+ assert.equal((await rpc(env,"message/send",message("acknowledge_sandbox_quote",{quote_id:id,acknowledged:true},id),A)).result.status.state,"input-required");
+ const result=await call(env,"simulate_sandbox_checkout",{quote_id:id},A,"mcp");
+ assert.match(result.receipt,/^SIM-/);
+ const completed=(await rpc(env,"tasks/get",{id},A)).result;
+ assert.equal(completed.status.state,"completed");assert.equal(completed.artifacts[0].parts[0].data.receipt,result.receipt);
+ assert.equal((await rpc(env,"tasks/cancel",{id},A)).error.code,-32002);
+ const pending=(await rpc(env,"message/send",message("delegate_sandbox_checkout",{...args,request_id:"cancel_request_123456789"}),A)).result;
+ assert.equal((await rpc(env,"tasks/cancel",{id:pending.id},A)).result.status.state,"canceled");
+ assert.equal((await rpc(env,"tasks/get",{id:pending.id},A)).result.status.state,"canceled");
+ assert.ok((await call(env,"simulate_sandbox_checkout",{quote_id:pending.id},A)).error);
+ }finally{db.close();}
+});
