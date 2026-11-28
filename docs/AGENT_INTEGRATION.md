@@ -39,3 +39,6 @@ On the Worker use `message/send` with operation `delegate_sandbox_checkout` and 
 
 ## Verification
 The Node SQLite integration test uses actual SQL migrations and Worker handlers across MCP, A2A and typed HTTP. It checks replay, payload conflict, denied scope, principal isolation, checkout before consent, cancellation, completed-task cancellation denial, and shared receipt readback. This is local database evidence, not live Cloudflare/D1 or third-party client conformance. Deployment and external credential provisioning remain distinct evidence stages.
+
+## Worker public evidence and matching
+The Worker adds get_business_passport, get_evidence_coverage and filter_business_previews on existing MCP, A2A and typed HTTP. Evidence reads only the published projection; coverage reports missing, issuer-reported and document-reviewed sections without claiming assurance. Filters use exact currency, proposed amount range, and at least one exact sector/country; results are ordered by ID, not recommended rank. The catalog limit is disclosed. No private investor mandate is persisted or suitability inferred. Vercel's static catalog does not advertise these Worker-only tools. Dynamic GET /api/agent is the runtime tool list; the canonical Vercel OpenAPI remains unchanged. Worker deployment and live verification are still required.
