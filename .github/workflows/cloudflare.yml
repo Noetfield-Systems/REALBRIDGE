@@ -10,6 +10,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
       TESTNET_MARKET_ADDRESS: ${{ vars.TESTNET_MARKET_ADDRESS }}
+      TESTNET_INSTRUMENT_ADDRESS: ${{ vars.TESTNET_INSTRUMENT_ADDRESS }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,8 +29,10 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           npx wrangler d1 migrations apply realbridge --remote
-          if [ -n "$TESTNET_MARKET_ADDRESS" ]; then
-            npx wrangler deploy --var "TESTNET_MARKET_ADDRESS:$TESTNET_MARKET_ADDRESS"
-          else
-            npx wrangler deploy
+          args=()
+          if [ -n "$TESTNET_MARKET_ADDRESS" ]; then args+=(--var "TESTNET_MARKET_ADDRESS:$TESTNET_MARKET_ADDRESS"); fi
+          if [ -n "$TESTNET_INSTRUMENT_ADDRESS" ]; then
+            [[ "$TESTNET_INSTRUMENT_ADDRESS" =~ ^0x[0-9a-fA-F]{40}$ && "$TESTNET_INSTRUMENT_ADDRESS" != "0x0000000000000000000000000000000000000000" ]]
+            args+=(--var "TESTNET_INSTRUMENT_ADDRESS:$TESTNET_INSTRUMENT_ADDRESS")
           fi
+          npx wrangler deploy "${args[@]}"
