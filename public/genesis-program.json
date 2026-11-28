@@ -45,5 +45,11 @@
     "opt_in": true
   },
   "venture_brief": "/venture.html",
-  "fan_kit": "/fan-kit.html"
+  "fan_kit": "/fan-kit.html",
+  "opportunities": "/opportunities.html",
+  "venture_presentation": "/pitch.html",
+  "artwork": [
+    "/media/genesis-bridge.svg",
+    "/media/venture-corridor.svg"
+  ]
 }
