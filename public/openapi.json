@@ -1,0 +1,183 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "REALBRIDGE public discovery",
+    "version": "1.0.0",
+    "description": "Read-only preview API. No authentication required for these operations. No live securities, orders, settlement or agent mutations are available on the static showcase. Catalog returns at most 100 public previews, without pagination. Limits are subject to hosting provider policy."
+  },
+  "servers": [
+    {
+      "url": "https://realbridge-showcase.vercel.app",
+      "description": "Public showcase"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getPlatformStatus",
+        "summary": "Read showcase or runtime status",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public preview data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "service",
+                    "mode",
+                    "live_investing",
+                    "intake_ready"
+                  ],
+                  "properties": {
+                    "service": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "live_investing": {
+                      "type": "boolean"
+                    },
+                    "intake_ready": {
+                      "type": "boolean"
+                    },
+                    "feedback_ready": {
+                      "type": "boolean"
+                    },
+                    "notice": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/offers": {
+      "get": {
+        "operationId": "listBusinessPreviews",
+        "summary": "List public business previews; not live offers",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public preview data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "offers",
+                    "mode"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "type": "string"
+                    },
+                    "offers": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "sector": {
+                            "type": "string"
+                          },
+                          "country": {
+                            "type": "string"
+                          },
+                          "instrument": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "target_minor": {
+                            "type": "integer"
+                          },
+                          "min_minor": {
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "terms_version": {
+                            "type": "string"
+                          },
+                          "updated_at": {
+                            "type": "string"
+                          },
+                          "evidence": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/testnet/config": {
+      "get": {
+        "operationId": "getTestnetConfig",
+        "summary": "Read Base Sepolia testnet configuration",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public preview data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "chain_id": {
+                      "type": "integer"
+                    },
+                    "chain_name": {
+                      "type": "string"
+                    },
+                    "market_address": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "real_investing": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        }
+      }
+    }
+  }
+}
