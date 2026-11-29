@@ -44,7 +44,7 @@ const worker={async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.m
    // are atomic in D1; retries cannot create a second inquiry or audit event.
    const inserted=await env.DB.batch([
     env.DB.prepare("INSERT INTO intake(id,kind,email,name,company,country,detail,consent_version,created_at,audience,source) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(id,kind,x.email,x.name,x.company,x.country,x.message,x.consentVersion,now,x.audience,x.source),
-    env.DB.prepare("INSERT INTO audit(id,action,target,created_at) SELECT ?,'inquiry.created',?,? WHERE changes()=1 ON CONFLICT(id) DO NOTHING").bind(id,id,now)
+    env.DB.prepare("INSERT INTO audit(id,action,target,created_at) SELECT ?,'inquiry.created',id,created_at FROM intake WHERE id=? AND audience=? AND name=? AND email=? AND company=? AND country=? AND detail=? AND source=? AND consent_version=? ON CONFLICT(id) DO NOTHING").bind(id,id,x.audience,x.name,x.email,x.company,x.country,x.message,x.source,x.consentVersion)
    ]);
    const saved=await lookup();
    if(!sameInquiry(saved,x))return fail("Submission identity conflict",409);
