@@ -1,3 +1,4 @@
+import {inquiryAttempt} from "./inquiry-attempt.js";
 "use strict";
 const form=document.querySelector("#feedback-form"),response=document.querySelector("#response"),reply=document.querySelector("#reply"),status=document.querySelector("#form-status");
 for(const a of document.querySelectorAll("[data-track]"))a.addEventListener("click",()=>{document.querySelector("#track").value=a.dataset.track;});
@@ -15,7 +16,7 @@ sendFeedback.addEventListener("click",async()=>{
  sendFeedback.disabled=true;
  try{
  const payload={audience:document.querySelector("#track").value,relevance:document.querySelector("#fit").value,priority:document.querySelector("#priority").value};
- const r=await fetch("/api/feedback",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+ const r=await fetch("/api/feedback",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(attempt.prepare(payload))});
  const x=await r.json();
  if(r.status!==201||x.status!=="received"||typeof x.id!=="string")throw Error("Not received");
  status.textContent="Selection answers received. Reference: "+x.id+". Written comments were not sent; copy them into your invitation reply.";
@@ -30,4 +31,5 @@ for(const a of document.querySelectorAll("[data-inquiry]"))a.addEventListener("c
 if(allowed.has(cohort))document.querySelector("#inquiry-audience").value=cohort;
 let inquiryReady=false;inquiryButton.disabled=true;inquiryStatus.textContent="Checking inquiry availability…";
 fetch("/api/p0-inquiry",{headers:{accept:"application/json"},cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{inquiryReady=x?.ready===true;inquiryButton.disabled=!inquiryReady;inquiryStatus.textContent=inquiryReady?"Your details will be used to respond to this inquiry.":"Online inquiries are not available here. Please reply to your original invitation.";}).catch(()=>{inquiryStatus.textContent="Online inquiries are not available here. Please reply to your original invitation.";});
-inquiry.addEventListener("submit",async e=>{e.preventDefault();if(!inquiryReady||!inquiry.reportValidity())return;const payload=Object.fromEntries(new FormData(inquiry));payload.consent=payload.consent==="on";payload.source=allowed.has(cohort)?cohort:"direct";inquiryButton.disabled=true;inquiryStatus.textContent="Sending your request…";try{const r=await fetch("/api/p0-inquiry",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const x=await r.json();if(r.status!==201||x.status!=="received"||typeof x.id!=="string")throw Error(x.error||"Not received");inquiry.reset();inquiryStatus.textContent="Your request has been received. Reference: "+x.id+". Thank you."; }catch(e){inquiryStatus.textContent="Your request was not confirmed. Please retry or reply to your invitation."; }finally{inquiryButton.disabled=false;}});
+const attempt=inquiryAttempt();
+inquiry.addEventListener("submit",async e=>{e.preventDefault();if(!inquiryReady||inquiryButton.disabled||!inquiry.reportValidity())return;const payload=Object.fromEntries(new FormData(inquiry));payload.consent=payload.consent==="on";payload.source=allowed.has(cohort)?cohort:"direct";inquiryButton.disabled=true;inquiryStatus.textContent="Sending your request…";try{const r=await fetch("/api/p0-inquiry",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const x=await r.json();if(r.status!==201||x.status!=="received"||typeof x.id!=="string")throw Error(x.error||"Not received");inquiry.reset();attempt.clear();inquiryStatus.textContent="Your request has been received. Reference: "+x.id+". Thank you."; }catch(e){inquiryStatus.textContent="Your request was not confirmed. Please retry or reply to your invitation."; }finally{inquiryButton.disabled=false;}});

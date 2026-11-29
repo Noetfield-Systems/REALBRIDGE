@@ -1,4 +1,4 @@
-import {validateInquiry} from "./p0-inquiry.js";
+import {validateInquiry,submissionKey,publicInquiryId,sameInquiry} from "./p0-inquiry.js";
 import {genesisRoute,pruneGenesisAuth} from "./genesis-runtime.js";
 import {workerAdapter} from "./agent-worker.js";
 import {agentHttp} from "./agent-http.js";
@@ -32,7 +32,25 @@ const worker={async fetch(req,env){const u=new URL(req.url),p=u.pathname,m=req.m
  if(p==="/api/testnet/config"&&m==="GET"){const a=env.TESTNET_MARKET_ADDRESS||"";return json({chain_id:84532,chain_name:"Base Sepolia",market_address:/^0x[a-fA-F0-9]{40}$/.test(a)&&!/^0x0{40}$/i.test(a)?a:null,mode:"testnet",real_investing:false});}
  if(m==="POST"&&req.headers.get("origin")!==u.origin)return fail("Invalid origin",403);
  if(p==="/api/p0-inquiry"&&m==="GET"){const ready=await inquiryReady(env);return json({ready,mode:"market-inquiry",real_investing:false},ready?200:503);}
- if(p==="/api/p0-inquiry"&&m==="POST"){let x;try{x=validateInquiry(await body(req));}catch{return fail("Invalid inquiry");}try{if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString(),kind=["issuer","investor","partner"].includes(x.audience)?x.audience:"partner";await env.DB.batch([env.DB.prepare("INSERT INTO intake(id,kind,email,name,company,country,detail,consent_version,created_at,audience,source) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(id,kind,x.email,x.name,x.company,x.country,x.message,x.consentVersion,now,x.audience,x.source),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"inquiry.created",id,now)]);return json({id,status:"received"},201);}catch{return fail("Inquiry unavailable; please retry",503);}}
+ if(p==="/api/p0-inquiry"&&m==="POST"){
+  let x,key;try{const raw=await body(req);x=validateInquiry(raw);key=submissionKey(raw);}catch{return fail("Invalid inquiry");}
+  try{
+   const id=await publicInquiryId(key),now=new Date().toISOString(),kind=["issuer","investor","partner"].includes(x.audience)?x.audience:"partner";
+   const lookup=()=>env.DB.prepare("SELECT audience,name,email,company,country,detail,source,consent_version FROM intake WHERE id=?").bind(id).first();
+   const prior=key?await lookup():null;
+   if(prior)return sameInquiry(prior,x)?json({id,status:"received",replayed:true},201):fail("Submission identity conflict",409);
+   if(!await limit(req,env))return fail("Too many requests",429);
+   // The audit uses the same unique UUID in its separate table. Both writes
+   // are atomic in D1; retries cannot create a second inquiry or audit event.
+   const inserted=await env.DB.batch([
+    env.DB.prepare("INSERT INTO intake(id,kind,email,name,company,country,detail,consent_version,created_at,audience,source) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(id,kind,x.email,x.name,x.company,x.country,x.message,x.consentVersion,now,x.audience,x.source),
+    env.DB.prepare("INSERT INTO audit(id,action,target,created_at) SELECT ?,'inquiry.created',id,created_at FROM intake WHERE id=? AND audience=? AND name=? AND email=? AND company=? AND country=? AND detail=? AND source=? AND consent_version=? ON CONFLICT(id) DO NOTHING").bind(id,id,x.audience,x.name,x.email,x.company,x.country,x.message,x.source,x.consentVersion)
+   ]);
+   const saved=await lookup();
+   if(!sameInquiry(saved,x))return fail("Submission identity conflict",409);
+   return json({id,status:"received",replayed:inserted[0].meta.changes===0},201);
+  }catch{return fail("Inquiry unavailable; please retry",503);}
+ }
  if(p==="/api/feedback"&&m==="POST"){let x;try{x=validateFeedback(await body(req));}catch{return fail("Invalid feedback");}try{if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO market_feedback(id,audience,relevance,priority,created_at) VALUES(?,?,?,?,?)").bind(id,x.audience,x.relevance,x.priority,now),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"feedback.created",id,now)]);return json({id,status:"received"},201);}catch{return fail("Feedback unavailable; please use your invitation reply",503);}}
  if(p==="/api/admin/feedback"&&m==="GET"){if(!admin(req,env))return fail("Unauthorized",401);try{const {results}=await env.DB.prepare("SELECT id,audience,relevance,priority,created_at FROM market_feedback ORDER BY created_at DESC LIMIT 100").all();return json({items:results});}catch{return fail("Feedback unavailable",503);}}
  if(p==="/api/intake"&&m==="POST"){try{const x=validateIntake(await body(req));if(!env.DB)return fail("Intake unavailable; please retry",503);if(!await limit(req,env))return fail("Too many requests",429);const id=crypto.randomUUID(),now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO intake(id,kind,email,name,company,country,detail,consent_version,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,x.kind,x.email,x.name,x.company,x.country,x.detail,x.consent_version,now),env.DB.prepare("INSERT INTO audit VALUES(?,?,?,?)").bind(crypto.randomUUID(),"intake.created",id,now)]);return json({id,status:"received"},201);}catch(e){if(e instanceof SyntaxError||/^Invalid|^Select|^Request/.test(e.message))return fail("Invalid form; check your entries");return fail("Unable to save request; please retry",503);}}
