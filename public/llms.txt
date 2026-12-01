@@ -19,3 +19,5 @@ Human enquiries are available through the briefing page subject to actual intake
 - [Genesis program](https://realbridge-showcase.vercel.app/genesis-program.json): community roles, nontransferable XP and missions.
 - [Genesis API](https://realbridge-showcase.vercel.app/genesis-openapi.json): separate community and capital room operations; deployment and storage readiness must be checked.
 - [Venture brief](https://realbridge-showcase.vercel.app/venture.html): proposed venture thesis, not an investment offering.
+
+- [Connect your AI](https://realbridge-showcase.vercel.app/connect/): client-specific prompts and configuration for declared public capabilities only.
