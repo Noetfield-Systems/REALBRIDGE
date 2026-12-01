@@ -47,3 +47,83 @@ export async function copyConnectPrompt(bundle, clipboard=globalThis.navigator?.
   if(!clipboard?.writeText)throw Error('Clipboard unavailable; provide selectable text');
   await clipboard.writeText(bundle.prompt);
 }
+
+/** Public execution client. No credentials, mutations, arbitrary URL calls or model spend. */
+export async function executePublicCapability(manifest,{origin,capabilityId,args={},transport=globalThis.fetch,signal,onStep=()=>{}}={}) {
+ const start=Date.now(), trace=[], operationRunId=globalThis.crypto.randomUUID();
+ const emit=(phase,status,detail={})=>{const row={phase,status,elapsedMs:Date.now()-start,...detail};trace.push(row);onStep(row)};
+ const base=new URL(origin);
+ const safe=(value)=>{const u=new URL(value,base);if(u.origin!==base.origin||u.protocol!=='https:'||u.username||u.password||u.search||u.hash||!/^\/[a-zA-Z0-9._~/-]*$/.test(u.pathname))throw Error('Unsafe execution URL');return u.href};
+ const cap=manifest?.capabilities?.find(x=>x.id===capabilityId);
+ if(!cap||cap.effect!=='read'||cap.auth!=='public'||cap.scopes?.length)throw Error('Only declared public read capabilities are executable here');
+ if(!args||typeof args!=='object'||Array.isArray(args)||JSON.stringify(args).length>4000)throw Error('Invalid argument object');
+ const protocol=manifest.agent.interfaces.find(i=>i.url===cap.interface)?.protocol;
+ const endpoint=safe(cap.interface);
+ const controller=new AbortController();const cancel=()=>controller.abort();if(signal?.aborted)cancel();signal?.addEventListener('abort',cancel,{once:true});
+ const timer=setTimeout(cancel,20000);
+ let seq=0;
+ async function req(url,options={},phase='request',notification=false){
+  emit(phase,'running',{method:options.method||'GET',path:new URL(url).pathname});
+  const response=await transport(safe(url),{...options,credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error(phase+' HTTP '+response.status);
+  if(notification){if(response.status!==202&&response.status!==204)throw Error('Unexpected notification status');emit(phase,'complete',{httpStatus:response.status});return null}
+  const type=response.headers.get('content-type')||'';
+  if(!type.includes('json'))throw Error(phase+' expected JSON response');
+  const reader=response.body?.getReader();if(!reader)throw Error('Missing response body');
+  const decoder=new TextDecoder();let size=0,body='';
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>524288){await reader.cancel();throw Error('Response exceeds 512 KiB');}body+=decoder.decode(value,{stream:true})}body+=decoder.decode()}finally{reader.releaseLock()}
+  const data=JSON.parse(body);emit(phase,'complete',{httpStatus:response.status,bytes:size});return data;
+ }
+ function checkSchema(schema,value,path='$'){
+  if(!schema||typeof schema!=='object')return;
+  if(schema.type==='object'){if(!value||typeof value!=='object'||Array.isArray(value))throw Error(path+' must be an object');for(const key of schema.required||[])if(!Object.hasOwn(value,key))throw Error(path+'.'+key+' required');for(const [key,v] of Object.entries(value)){if(Object.hasOwn(schema.properties||{},key))checkSchema(schema.properties[key],v,path+'.'+key);else if(schema.additionalProperties===false)throw Error(path+'.'+key+' not declared')}}
+  else if(schema.type==='string'&&typeof value!=='string')throw Error(path+' must be a string');
+  else if(schema.type==='integer'&&!Number.isInteger(value))throw Error(path+' must be an integer');
+  else if(schema.type==='number'&&(typeof value!=='number'||!Number.isFinite(value)))throw Error(path+' must be a number');
+  else if(schema.type==='boolean'&&typeof value!=='boolean')throw Error(path+' must be boolean');
+  else if(schema.type==='array'){if(!Array.isArray(value))throw Error(path+' must be an array');if(schema.maxItems!==undefined&&value.length>schema.maxItems)throw Error(path+' too many items');for(const v of value)checkSchema(schema.items,v,path+'[]')}
+  if(schema.enum&&!schema.enum.includes(value))throw Error(path+' not in enum');
+  if(Object.hasOwn(schema,'const')&&value!==schema.const)throw Error(path+' differs from const');
+  if(typeof value==='string'){if(schema.maxLength!==undefined&&value.length>schema.maxLength)throw Error(path+' too long');if(schema.minLength!==undefined&&value.length<schema.minLength)throw Error(path+' too short')}
+ }
+ async function rpc(method,params,version,notification=false){
+  const id=++seq;const payload={jsonrpc:'2.0',...(notification?{}:{id}),method,...(params===undefined?{}:{params})};
+  const result=await req(endpoint,{method:'POST',headers:{'content-type':'application/json','accept':'application/json, text/event-stream',...(version?{'MCP-Protocol-Version':version}:{})},body:JSON.stringify(payload)},method,notification);
+  if(notification)return;
+  if(result.jsonrpc!=='2.0'||result.id!==id||result.error||!Object.hasOwn(result,'result'))throw Error(method+' invalid or failed RPC: '+String(result.error?.message||'response mismatch').slice(0,200));return result.result;
+ }
+ try {
+  emit('resolve','complete',{operation:cap.operation,protocol});
+  let output;
+  if(protocol==='mcp'){
+   const init=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'uhail-browser-execution',version:'2.1.0'}});
+   if(!['2025-11-25','2025-06-18','2025-03-26'].includes(init.protocolVersion)||!init.serverInfo?.name)throw Error('Unsupported MCP handshake');
+   await rpc('notifications/initialized',undefined,init.protocolVersion,true);
+   const list=await rpc('tools/list',{},init.protocolVersion);
+   const tool=list.tools?.find(t=>t.name===cap.operation);if(!tool)throw Error('Declared operation not present in live tool list');
+   checkSchema(tool.inputSchema,args);emit('arguments','complete',{validation:'basic schema subset'});
+   const result=await rpc('tools/call',{name:tool.name,arguments:args},init.protocolVersion);
+   if(result.isError)throw Error('MCP tool returned an error');
+   output=result.structuredContent??result.content;
+   if(tool.outputSchema)checkSchema(tool.outputSchema,output);
+  }else if(protocol==='openapi'){
+   const api=await req(endpoint,{},'openapi.discover');
+   if(Object.keys(args).length)throw Error('This public GET adapter accepts no arguments');
+   const matches=Object.entries(api.paths||{}).filter(([p,v])=>v.get?.operationId===cap.operation);
+   if(matches.length!==1)throw Error('Operation must map to one declared GET');
+   const [path,descriptor]=matches[0];if(!path.startsWith('/')||path.startsWith('//')||path.includes('{')||descriptor.get.parameters?.length||descriptor.parameters?.length)throw Error('Unsupported GET contract');
+   output=await req(safe(path),{},'operation.get');
+   const schema=descriptor.get.responses?.['200']?.content?.['application/json']?.schema;
+   if(schema&&!schema.$ref)checkSchema(schema,output);
+  }else throw Error('No supported public execution transport');
+  if(output===undefined)throw Error('Missing operation output');
+  const digest=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(output))))).map(x=>x.toString(16).padStart(2,'0')).join('');
+  emit('result','complete',{sha256:digest});
+  return {status:'response_received',kind:'client_observation_not_server_receipt',operationRunId,product:manifest.product.id,capability:cap.id,operation:cap.operation,protocol,observedAt:new Date().toISOString(),durationMs:Date.now()-start,sha256:digest,trace,output};
+ }catch(e){emit('execution','failed',{message:String(e.message||e).slice(0,240)});return {status:'failed',kind:'client_observation_not_server_receipt',operationRunId,product:manifest.product.id,capability:cap.id,protocol,trace,error:String(e.message||e).slice(0,240)}}
+ finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
+}
+export function publicJourney(manifest,ids){
+ if(!Array.isArray(ids)||!ids.length||ids.length>4||new Set(ids).size!==ids.length)throw Error('Invalid bounded journey');
+ return ids.map(id=>{const c=manifest.capabilities.find(x=>x.id===id);if(!c||c.effect!=='read'||c.auth!=='public')throw Error('Unavailable public step: '+id);return c});
+}
