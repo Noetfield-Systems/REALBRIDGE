@@ -39,8 +39,8 @@ $('status').closest('.panel').after(lab);
 const L=id=>document.getElementById('live-'+id);
 let active=null,evidence=null;
 const plans={realbridge:['catalog.list','mcp.catalog','mcp.inquiry'],veridcode:['platform.status','studio.status'],noetfield:['corporate.discover','intake.status']};
-function availability(){const c=manifest?.capabilities?.find(x=>x.id===$('capability').value);L('run').disabled=!!active||!c||c.effect!=='read'||c.auth!=='public';L('journey').disabled=!!active||!plans[manifest?.product?.id];L('cancel').hidden=!active}
-const observer=new MutationObserver(availability);observer.observe($('capability'),{childList:true});$('capability').addEventListener('change',()=>{L('args').value=$('capability').value==='mcp.quote'?'{"amount":"100"}':'{}';availability()});
+function availability(){const c=manifest?.capabilities?.find(x=>x.id===$('capability').value);L('run').disabled=!!active||!c||c.effect!=='read'||c.auth!=='public';L('journey').disabled=!!active||!plans[manifest?.product?.id];if(!active&&c&&L('status').textContent==='Loading capabilities…')L('status').textContent='Ready. Select a capability and run a live request.';L('cancel').hidden=!active}
+const observer=new MutationObserver(()=>{if($('capability').value==='mcp.quote'&&L('args').value==='{}')L('args').value='{"amount":"100"}';availability()});observer.observe($('capability'),{childList:true});$('capability').addEventListener('change',()=>{L('args').value=$('capability').value==='mcp.quote'?'{"amount":"100"}':'{}';availability()});
 async function execute(journey){
  if(active)return;
  let args;try{args=JSON.parse(L('args').value);if(!args||Array.isArray(args)||typeof args!=='object')throw Error('Expected object')}catch{L('status').textContent='Enter a valid JSON object.';return}
